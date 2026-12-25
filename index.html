@@ -24,6 +24,14 @@ footer{padding:30px 5vw;border-top:1px solid var(--line);display:flex;justify-co
 .modal-backdrop{position:fixed;inset:0;background:#0007;z-index:50;display:none;justify-content:flex-end}
 .login-backdrop{position:fixed;inset:0;background:#0008;z-index:80;display:none;align-items:center;justify-content:center;padding:18px}.login-backdrop.open{display:flex}.login-card{width:min(420px,100%);background:#fff;border-radius:20px;padding:26px;box-shadow:0 24px 70px #0003}.login-card h2{margin:0 0 8px}.login-card p{color:var(--muted);font-size:13px;line-height:1.55}.demo-code{display:none;background:#f5f0eb;border:1px dashed #b99b80;border-radius:10px;padding:12px;margin-top:12px;font-weight:800;letter-spacing:5px;text-align:center;color:#67472f}.login-actions{display:flex;gap:10px;margin-top:16px}.login-actions button{flex:1}.modal-backdrop.open{display:flex}.cart-panel{background:#fff;width:min(470px,100%);height:100%;padding:25px;overflow:auto;box-shadow:-10px 0 40px #0002}.cart-top{display:flex;justify-content:space-between;align-items:center}.cart-top h2{margin:0}.close{background:#f2f2f2;border:0;border-radius:50%;width:36px;height:36px;font-size:20px}.cart-line{display:grid;grid-template-columns:1fr auto;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:9px;margin-top:8px}.qty button{border:1px solid #ddd;background:#fff;border-radius:7px;width:27px;height:27px}.cart-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:20px 0}.empty{text-align:center;color:#999;padding:35px 10px;font-size:14px}.message{font-size:13px;line-height:1.5;margin-top:12px}.success{color:var(--green)}.error{color:#b83d3d}
 @media(max-width:700px){header{height:65px}.nav{gap:13px}.nav a{display:none}.hero{min-height:390px;padding:55px 23px}.hero h1{font-size:48px}section.content{padding:48px 19px}.section-head h2{font-size:26px}.two-col{grid-template-columns:1fr}.menu-item{grid-template-columns:86px minmax(0,1fr) auto;gap:11px}.menu-item img{width:86px;height:86px}.item-desc{font-size:12px}.add-btn{padding:9px 10px}.field-row{grid-template-columns:1fr}footer{flex-direction:column}}
+
+.payment-options{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:14px}
+.payment-options h3{font-size:15px;margin:0 0 10px}
+.payment-choice{display:flex;align-items:center;gap:10px;padding:11px 9px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+.payment-choice:has(input:checked){border-color:var(--accent);background:#faf7f3}
+.payment-choice input{accent-color:var(--accent)}
+.payment-note{font-size:12px;color:var(--muted);margin:8px 0 0}
+
 </style>
 </head>
 <body>
@@ -105,6 +113,14 @@ window.openCafeOrdersSection = function () {
     <div id="cartItems"></div>
     <div class="cart-total"><span>Total</span><span id="cartTotal">0 EGP</span></div>
     <p class="muted">To place your order, complete your name and table number in the order section.</p>
+    <div class="payment-options">
+      <h3>Payment method</h3>
+      <label class="payment-choice"><input type="radio" name="paymentMethod" value="cash" checked> <span>💵 Cash at the table</span></label>
+      <label class="payment-choice"><input type="radio" name="paymentMethod" value="card"> <span>💳 Credit / debit card <small>(demo)</small></span></label>
+      <label class="payment-choice"><input type="radio" name="paymentMethod" value="apple_pay"> <span> Apple Pay <small>(demo)</small></span></label>
+      <p class="payment-note">Card and Apple Pay are simulated for this demo. No card details are collected and no real payment is processed.</p>
+      <div id="paymentDemoMessage" class="payment-note" aria-live="polite"></div>
+    </div>
     <button class="btn full" id="submitOrder">Place order</button><div class="message" id="cartMessage" aria-live="polite"></div>
   </aside>
 </div>
@@ -241,7 +257,14 @@ $("submitOrder").addEventListener("click",async()=>{
   if(!user)throw new Error("Secure sign-in is unavailable. Refresh and try again.");
   loggedInUser={...loggedInUser,uid:user.uid};
   localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));
-  await addDoc(collection(db,"orders"),{customerName,phone:loggedInUser.phone,customerUid:user.uid,tableNumber,notes:$("orderNotes").value.trim(),items:entries.map(({id,name,price,qty})=>({id,name,price,quantity:qty})),total,status:"new",createdAt:serverTimestamp()});
+  const paymentMethod=document.querySelector('input[name="paymentMethod"]:checked')?.value||"cash";
+  const paymentStatus=paymentMethod==="cash"?"pay_at_table":"demo_paid";
+  if(paymentMethod!=="cash"){
+    $("paymentDemoMessage").textContent=paymentMethod==="apple_pay"?"Apple Pay demo approved — no real payment was made.":"Card demo approved — no real payment was made.";
+  } else {
+    $("paymentDemoMessage").textContent="Cash selected — payment will be collected at the table.";
+  }
+  await addDoc(collection(db,"orders"),{customerName,phone:loggedInUser.phone,customerUid:user.uid,tableNumber,notes:$("orderNotes").value.trim(),items:entries.map(({id,name,price,qty})=>({id,name,price,quantity:qty})),total,paymentMethod,paymentStatus,status:"new",createdAt:serverTimestamp()});
   cart={};renderCart();closeCart();$("orderForm").reset();setMessage("orderMessage","Order sent! Your waiter will bring it to your table.","success");
  }catch(err){setMessage("cartMessage",`Couldn't place order: ${err.message}`)}
  finally{btn.disabled=false;btn.textContent="Place order"}
