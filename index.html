@@ -238,15 +238,33 @@ $("submitOrder").addEventListener("click",async()=>{
 });
 
 async function loadMyOrders(){
- if(!loggedInUser){openLogin();return}
- $("myOrders").style.display="block";$("myOrdersList").innerHTML='<div class="empty">Loading your orders…</div>';
- try{
- const user=await authReady;
- if(!user)throw new Error("Secure sign-in is unavailable. Refresh and try again.");
- if(!loggedInUser.uid){loggedInUser={...loggedInUser,uid:user.uid};localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));}
- const snap=await getDocs(query(collection(db,"orders"),where("customerUid","==",user.uid)));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.createdAt?.toDate?.()||0)-new Date(a.createdAt?.toDate?.()||0));
- $("myOrdersList").innerHTML=rows.length?rows.map(o=>`<div class="cart-line"><div><strong>Order #${escapeHTML(o.id.slice(0,6))}</strong><div class="muted">Table ${escapeHTML(o.tableNumber||"—")}</div><div class="muted">${(o.items||[]).map(i=>`${escapeHTML(i.name)} × ${Number(i.quantity||1)}`).join(", ")}</div></div><div><strong>${money(o.total)}</strong><div class="message">${escapeHTML(o.status||"new")}</div></div></div>`).join(""):'<div class="empty">No orders found for this phone number yet.</div>';
- }catch(err){$("myOrdersList").textContent=`Could not load orders: ${err.message}`}
+  // Always reveal the section first, so the button never appears to do nothing.
+  $("myOrders").style.display="block";
+  $("myOrdersList").innerHTML='<div class="empty">Checking your sign-in…</div>';
+  try{
+    if(!loggedInUser || !loggedInUser.phone){
+      $("myOrdersList").innerHTML='<div class="empty">Please log in with your phone number to see your orders.</div>';
+      openLogin();
+      return;
+    }
+    const user=await authReady;
+    if(!user) throw new Error("Customer sign-in failed. Enable Anonymous sign-in in Firebase Authentication, then refresh this page.");
+    // Keep the current Firebase anonymous identity attached to this browser's demo login.
+    loggedInUser={...loggedInUser,uid:user.uid};
+    localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));
+    $("myOrdersList").innerHTML='<div class="empty">Loading your orders…</div>';
+    const ordersQuery=query(collection(db,"orders"),where("customerUid","==",user.uid));
+    const snap=await getDocs(ordersQuery);
+    const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
+      const at=a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+      const bt=b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+      return bt-at;
+    });
+    $("myOrdersList").innerHTML=rows.length?rows.map(o=>`<div class="cart-line"><div><strong>Order #${escapeHTML(o.id.slice(0,6))}</strong><div class="muted">Table ${escapeHTML(o.tableNumber||"—")}</div><div class="muted">${(o.items||[]).map(i=>`${escapeHTML(i.name)} × ${Number(i.quantity||1)}`).join(", ")}</div></div><div><strong>${money(o.total)}</strong><div class="message">${escapeHTML(o.status||"new")}</div></div></div>`).join(""):'<div class="empty">No orders found on this device yet. Orders placed before customer sign-in was updated may not appear here.</div>';
+  }catch(err){
+    console.error("My Orders failed:",err);
+    $("myOrdersList").innerHTML=`<div class="empty">Could not load orders: ${escapeHTML(err.message)}<br><br>Check that Anonymous sign-in is enabled and that the published Firestore rules allow customers to read orders matching their customerUid.</div>`;
+  }
 }
 $("myOrdersOpen").addEventListener("click",loadMyOrders);$("refreshMyOrders").addEventListener("click",loadMyOrders);
 function fillTables(list){
