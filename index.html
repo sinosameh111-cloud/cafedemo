@@ -101,7 +101,8 @@ footer{padding:30px 5vw;border-top:1px solid var(--line);display:flex;justify-co
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, doc, setDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, getDocs, query, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDphNccYM8sXe2SbQAfMiiZoVB3gtjMxik",
@@ -113,6 +114,23 @@ const firebaseConfig = {
   measurementId: "G-RTZGN7L1M5"
 };
 const app=initializeApp(firebaseConfig), db=getFirestore(app);
+const auth=getAuth(app);
+let authUser=null;
+const authReady=new Promise(resolve=>{
+  const unsubscribe=onAuthStateChanged(auth,async user=>{
+    if(user){authUser=user;unsubscribe();resolve(user);return;}
+    try{
+      const credential=await signInAnonymously(auth);
+      authUser=credential.user;
+      unsubscribe();
+      resolve(authUser);
+    }catch(error){
+      console.error("Customer authentication failed:",error);
+      unsubscribe();
+      resolve(null);
+    }
+  });
+});
 const $=id=>document.getElementById(id);
 const demoMenu=[
  {id:"espresso",name:"Espresso",category:"Coffee",description:"A rich, short shot of freshly brewed coffee.",price:65,image:"https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?auto=format&fit=crop&w=500&q=80"},
@@ -184,7 +202,10 @@ $("verifyDemoCode").addEventListener("click",async()=>{
  if(!demoOtp||$("otpInput").value.trim()!==demoOtp){setMessage("loginMessage","That code doesn't match. Try again.");return}
  loggedInUser={phone:$("loginPhone").value.trim()};
  localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));
- try{await setDoc(doc(db,"customers",phoneDocId(loggedInUser.phone)),{phone:loggedInUser.phone,lastLoginAt:serverTimestamp()},{merge:true})}catch(err){console.warn("Customer profile save failed",err)}
+ const user=await authReady;
+ if(!user){setMessage("loginMessage","Secure sign-in couldn't start. Please refresh and try again.");return;}
+ loggedInUser={phone:$("loginPhone").value.trim(),uid:user.uid};
+ localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));
  updateCustomerUI();setMessage("loginMessage","You're logged in on this device.","success");demoOtp=null;
  setTimeout(closeLogin,700);
 });
@@ -206,7 +227,11 @@ $("submitOrder").addEventListener("click",async()=>{
  const btn=$("submitOrder");btn.disabled=true;btn.textContent="Sending order…";setMessage("cartMessage","");
  const total=entries.reduce((s,x)=>s+x.qty*Number(x.price),0);
  try{
-  await addDoc(collection(db,"orders"),{customerName,phone:loggedInUser.phone,customerPhoneKey:phoneDocId(loggedInUser.phone),tableNumber,notes:$("orderNotes").value.trim(),items:entries.map(({id,name,price,qty})=>({id,name,price,quantity:qty})),total,status:"new",createdAt:serverTimestamp()});
+  const user=await authReady;
+  if(!user)throw new Error("Secure sign-in is unavailable. Refresh and try again.");
+  loggedInUser={...loggedInUser,uid:user.uid};
+  localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));
+  await addDoc(collection(db,"orders"),{customerName,phone:loggedInUser.phone,customerUid:user.uid,tableNumber,notes:$("orderNotes").value.trim(),items:entries.map(({id,name,price,qty})=>({id,name,price,quantity:qty})),total,status:"new",createdAt:serverTimestamp()});
   cart={};renderCart();closeCart();$("orderForm").reset();setMessage("orderMessage","Order sent! Your waiter will bring it to your table.","success");
  }catch(err){setMessage("cartMessage",`Couldn't place order: ${err.message}`)}
  finally{btn.disabled=false;btn.textContent="Place order"}
@@ -215,7 +240,11 @@ $("submitOrder").addEventListener("click",async()=>{
 async function loadMyOrders(){
  if(!loggedInUser){openLogin();return}
  $("myOrders").style.display="block";$("myOrdersList").innerHTML='<div class="empty">Loading your orders…</div>';
- try{const snap=await getDocs(query(collection(db,"orders"),where("customerPhoneKey","==",phoneDocId(loggedInUser.phone))));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.createdAt?.toDate?.()||0)-new Date(a.createdAt?.toDate?.()||0));
+ try{
+ const user=await authReady;
+ if(!user)throw new Error("Secure sign-in is unavailable. Refresh and try again.");
+ if(!loggedInUser.uid){loggedInUser={...loggedInUser,uid:user.uid};localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));}
+ const snap=await getDocs(query(collection(db,"orders"),where("customerUid","==",user.uid)));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.createdAt?.toDate?.()||0)-new Date(a.createdAt?.toDate?.()||0));
  $("myOrdersList").innerHTML=rows.length?rows.map(o=>`<div class="cart-line"><div><strong>Order #${escapeHTML(o.id.slice(0,6))}</strong><div class="muted">Table ${escapeHTML(o.tableNumber||"—")}</div><div class="muted">${(o.items||[]).map(i=>`${escapeHTML(i.name)} × ${Number(i.quantity||1)}`).join(", ")}</div></div><div><strong>${money(o.total)}</strong><div class="message">${escapeHTML(o.status||"new")}</div></div></div>`).join(""):'<div class="empty">No orders found for this phone number yet.</div>';
  }catch(err){$("myOrdersList").textContent=`Could not load orders: ${err.message}`}
 }
