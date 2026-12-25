@@ -21,14 +21,15 @@ label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}input,selec
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{width:100%;margin-top:16px}
 .cart-float{position:fixed;right:22px;bottom:22px;z-index:30;box-shadow:0 8px 30px #0002;border-radius:30px;padding:14px 20px}.cart-count{background:#fff;color:var(--accent-dark);border-radius:20px;padding:2px 7px;margin-left:6px}
 footer{padding:30px 5vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:12px}
-.modal-backdrop{position:fixed;inset:0;background:#0007;z-index:50;display:none;justify-content:flex-end}.modal-backdrop.open{display:flex}.cart-panel{background:#fff;width:min(470px,100%);height:100%;padding:25px;overflow:auto;box-shadow:-10px 0 40px #0002}.cart-top{display:flex;justify-content:space-between;align-items:center}.cart-top h2{margin:0}.close{background:#f2f2f2;border:0;border-radius:50%;width:36px;height:36px;font-size:20px}.cart-line{display:grid;grid-template-columns:1fr auto;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:9px;margin-top:8px}.qty button{border:1px solid #ddd;background:#fff;border-radius:7px;width:27px;height:27px}.cart-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:20px 0}.empty{text-align:center;color:#999;padding:35px 10px;font-size:14px}.message{font-size:13px;line-height:1.5;margin-top:12px}.success{color:var(--green)}.error{color:#b83d3d}
+.modal-backdrop{position:fixed;inset:0;background:#0007;z-index:50;display:none;justify-content:flex-end}
+.login-backdrop{position:fixed;inset:0;background:#0008;z-index:80;display:none;align-items:center;justify-content:center;padding:18px}.login-backdrop.open{display:flex}.login-card{width:min(420px,100%);background:#fff;border-radius:20px;padding:26px;box-shadow:0 24px 70px #0003}.login-card h2{margin:0 0 8px}.login-card p{color:var(--muted);font-size:13px;line-height:1.55}.demo-code{display:none;background:#f5f0eb;border:1px dashed #b99b80;border-radius:10px;padding:12px;margin-top:12px;font-weight:800;letter-spacing:5px;text-align:center;color:#67472f}.login-actions{display:flex;gap:10px;margin-top:16px}.login-actions button{flex:1}.modal-backdrop.open{display:flex}.cart-panel{background:#fff;width:min(470px,100%);height:100%;padding:25px;overflow:auto;box-shadow:-10px 0 40px #0002}.cart-top{display:flex;justify-content:space-between;align-items:center}.cart-top h2{margin:0}.close{background:#f2f2f2;border:0;border-radius:50%;width:36px;height:36px;font-size:20px}.cart-line{display:grid;grid-template-columns:1fr auto;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:9px;margin-top:8px}.qty button{border:1px solid #ddd;background:#fff;border-radius:7px;width:27px;height:27px}.cart-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:20px 0}.empty{text-align:center;color:#999;padding:35px 10px;font-size:14px}.message{font-size:13px;line-height:1.5;margin-top:12px}.success{color:var(--green)}.error{color:#b83d3d}
 @media(max-width:700px){header{height:65px}.nav{gap:13px}.nav a{display:none}.hero{min-height:390px;padding:55px 23px}.hero h1{font-size:48px}section.content{padding:48px 19px}.section-head h2{font-size:26px}.two-col{grid-template-columns:1fr}.menu-item{grid-template-columns:86px minmax(0,1fr) auto;gap:11px}.menu-item img{width:86px;height:86px}.item-desc{font-size:12px}.add-btn{padding:9px 10px}.field-row{grid-template-columns:1fr}footer{flex-direction:column}}
 </style>
 </head>
 <body>
 <header>
   <a class="logo" href="#" style="color:inherit;text-decoration:none">CAFÉ</a>
-  <nav class="nav"><a href="#menu">Menu</a><a href="#reserve">Reservations</a><a href="#about">About</a><button class="btn" id="headerCart">Your order <span class="cart-count" id="cartCount">0</span></button></nav>
+  <nav class="nav"><a href="#menu">Menu</a><a href="#reserve">Reservations</a><a href="#about">About</a><button class="btn light" id="loginOpen">Log in</button><button class="btn" id="headerCart">Your order <span class="cart-count" id="cartCount">0</span></button></nav>
 </header>
 
 <section class="hero">
@@ -75,6 +76,18 @@ footer{padding:30px 5vw;border-top:1px solid var(--line);display:flex;justify-co
 <footer><strong style="letter-spacing:3px;color:#333">CAFÉ</strong><span>Fresh moments, served daily.</span><span>© <span id="year"></span> CAFÉ</span></footer>
 
 <button class="btn dark cart-float" id="floatingCart">Basket <span class="cart-count" id="floatCount">0</span></button>
+<div class="login-backdrop" id="loginBackdrop" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="login-card">
+    <div class="cart-top"><h2 id="loginTitle">Welcome to CAFÉ</h2><button class="close" id="loginClose" aria-label="Close">×</button></div>
+    <p>Enter your phone number to receive a demo verification code.</p>
+    <label for="loginPhone">Phone number</label><input id="loginPhone" type="tel" autocomplete="tel" placeholder="e.g. 01xxxxxxxxx">
+    <button class="btn full" id="sendDemoCode" style="margin-top:14px">Generate OTP</button>
+    <div class="demo-code" id="demoCodeBox" aria-live="polite"></div>
+    <div id="otpEntry" style="display:none"><label for="otpInput">Enter the 6-digit code</label><input id="otpInput" inputmode="numeric" maxlength="6" placeholder="6-digit OTP"><button class="btn full" id="verifyDemoCode" style="margin-top:12px">Verify & log in</button></div>
+    <div class="message" id="loginMessage" aria-live="polite"></div>
+    <p style="font-size:11px;margin:14px 0 0">Demo only: this code is generated in the browser and shown here. It does not send an SMS or verify ownership of the phone number.</p>
+  </div>
+</div>
 <div class="modal-backdrop" id="cartBackdrop">
   <aside class="cart-panel">
     <div class="cart-top"><h2>Your basket</h2><button class="close" id="closeCart" aria-label="Close">×</button></div>
@@ -118,6 +131,7 @@ const demoMenu=[
  {id:"pancakes",name:"Pancake Stack",category:"Breakfast",description:"Fluffy pancakes with maple-style syrup.",price:145,image:"https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=500&q=80"}
 ];
 let menu=[...demoMenu], cart={}, selectedCategory="All", tables=[];
+let demoOtp=null, loggedInUser=null;
 const money=n=>`${Number(n||0).toLocaleString()} EGP`;
 const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const categories=["All","Coffee","Cold Drinks","Food","Sides","Desserts","Bakery","Breakfast"];
@@ -148,9 +162,30 @@ $("cartBackdrop").addEventListener("click",e=>{if(e.target===$("cartBackdrop"))c
 $("year").textContent=new Date().getFullYear();
 $("reserveDate").min=new Date().toISOString().slice(0,10);
 function setMessage(id,text,type="error"){$(id).textContent=text;$(id).className=`message ${type}`}
+function openLogin(){$("loginBackdrop").classList.add("open");$("loginMessage").textContent=""}
+function closeLogin(){$("loginBackdrop").classList.remove("open")}
+$("loginOpen").addEventListener("click",openLogin);
+$("loginClose").addEventListener("click",closeLogin);
+$("loginBackdrop").addEventListener("click",e=>{if(e.target===$("loginBackdrop"))closeLogin()});
+$("sendDemoCode").addEventListener("click",()=>{
+ const phone=$("loginPhone").value.trim();
+ if(phone.replace(/\D/g,"").length<8){setMessage("loginMessage","Enter a valid phone number first.");return}
+ demoOtp=String(Math.floor(100000+Math.random()*900000));
+ $("demoCodeBox").textContent=`DEMO OTP: ${demoOtp}`;$("demoCodeBox").style.display="block";
+ $("otpEntry").style.display="block";$("otpInput").value="";
+ setMessage("loginMessage","Your demo code is ready. Enter the code shown above.","success");
+});
+$("verifyDemoCode").addEventListener("click",()=>{
+ if(!demoOtp||$("otpInput").value.trim()!==demoOtp){setMessage("loginMessage","That code doesn't match. Try again.");return}
+ loggedInUser={phone:$("loginPhone").value.trim()};
+ $("loginOpen").textContent="Logged in ✓";$("loginOpen").classList.remove("light");
+ setMessage("loginMessage","You're logged in on this device.","success");demoOtp=null;
+ setTimeout(closeLogin,700);
+});
+function requireDemoLogin(){if(loggedInUser)return true;openLogin();setMessage("loginMessage","Please log in before continuing.");return false}
 
 $("reservationForm").addEventListener("submit",async e=>{
- e.preventDefault();const form=new FormData(e.currentTarget), data=Object.fromEntries(form.entries());
+ e.preventDefault();if(!requireDemoLogin())return;const form=new FormData(e.currentTarget), data=Object.fromEntries(form.entries());
  const btn=e.currentTarget.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Sending…";setMessage("reservationMessage","");
  try{await addDoc(collection(db,"reservations"),{...data,guests:Number(data.guests),status:"new",createdAt:serverTimestamp()});e.currentTarget.reset();setMessage("reservationMessage","Your reservation request has been sent. We'll confirm it soon.","success")}
  catch(err){setMessage("reservationMessage",`Couldn't send reservation: ${err.message}`)}
@@ -158,6 +193,7 @@ $("reservationForm").addEventListener("submit",async e=>{
 });
 
 $("submitOrder").addEventListener("click",async()=>{
+ if(!requireDemoLogin())return;
  const entries=Object.values(cart);if(!entries.length){setMessage("cartMessage","Your basket is empty.");return}
  const customerName=$("orderName").value.trim(),tableNumber=$("tableSelect").value;
  if(!customerName||!tableNumber){closeCart();$("orderName").focus();setMessage("orderMessage","Please enter your name and choose a table.");return}
