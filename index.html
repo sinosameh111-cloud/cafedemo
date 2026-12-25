@@ -29,7 +29,7 @@ footer{padding:30px 5vw;border-top:1px solid var(--line);display:flex;justify-co
 <body>
 <header>
   <a class="logo" href="#" style="color:inherit;text-decoration:none">CAFÉ</a>
-  <nav class="nav"><a href="#menu">Menu</a><a href="#reserve">Reservations</a><a href="#about">About</a><button class="btn light" id="loginOpen">Log in</button><button class="btn" id="headerCart">Your order <span class="cart-count" id="cartCount">0</span></button></nav>
+  <nav class="nav"><a href="#menu">Menu</a><a href="#reserve">Reservations</a><a href="#about">About</a><button class="btn light" id="loginOpen">Log in</button><button class="btn light" id="myOrdersOpen">My orders</button><button class="btn" id="headerCart">Your order <span class="cart-count" id="cartCount">0</span></button></nav>
 </header>
 
 <section class="hero">
@@ -60,7 +60,7 @@ footer{padding:30px 5vw;border-top:1px solid var(--line);display:flex;justify-co
     <form class="panel" id="orderForm">
       <h3>Order to your table</h3><p>Add items to your basket, then choose your table and send your order.</p>
       <label>Your name</label><input id="orderName" required placeholder="Full name">
-      <div class="field-row"><div><label>Table number</label><select id="tableSelect" required><option value="">Choose a table</option></select></div><div><label>Phone (optional)</label><input id="orderPhone" type="tel" placeholder="Phone number"></div></div>
+      <div class="field-row"><div><label>Table number</label><select id="tableSelect" required><option value="">Choose a table</option></select></div><div><label>Phone number</label><input id="orderPhone" type="tel" placeholder="Log in first" readonly></div></div>
       <label>Special instructions</label><textarea id="orderNotes" placeholder="Anything we should know?"></textarea>
       <button class="btn full" type="button" id="openCartFromForm">Review basket & order</button>
       <div class="message" id="orderMessage" aria-live="polite"></div>
@@ -68,6 +68,7 @@ footer{padding:30px 5vw;border-top:1px solid var(--line);display:flex;justify-co
   </div>
 </section>
 
+<section class="content" id="myOrders" style="display:none"><div class="section-head"><div><h2>My orders</h2><p>Your order history for this phone number.</p></div><button class="btn light" id="refreshMyOrders">Refresh</button></div><div class="panel" id="myOrdersList"><div class="empty">Log in to see your orders.</div></div></section>
 <section class="content" id="about">
   <div class="section-head"><div><h2>A little about CAFÉ</h2><p>A relaxed place for coffee, food and good company.</p></div></div>
   <div class="panel"><p style="margin:0">Drop in for your usual coffee, meet friends over a meal, or order your favourites to your table. We look forward to welcoming you.</p></div>
@@ -100,7 +101,7 @@ footer{padding:30px 5vw;border-top:1px solid var(--line);display:flex;justify-co
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, doc, setDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDphNccYM8sXe2SbQAfMiiZoVB3gtjMxik",
@@ -132,6 +133,8 @@ const demoMenu=[
 ];
 let menu=[...demoMenu], cart={}, selectedCategory="All", tables=[];
 let demoOtp=null, loggedInUser=null;
+try{loggedInUser=JSON.parse(localStorage.getItem("cafeDemoCustomer")||"null")}catch{}
+const qrTable=new URLSearchParams(location.search).get("table");
 const money=n=>`${Number(n||0).toLocaleString()} EGP`;
 const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const categories=["All","Coffee","Cold Drinks","Food","Sides","Desserts","Bakery","Breakfast"];
@@ -139,7 +142,7 @@ function renderCategories(){
  $("categories").innerHTML=categories.map(c=>`<button class="category ${selectedCategory===c?"active":""}" data-category="${c}">${c}</button>`).join("");
 }
 function renderMenu(){
- const items=menu.filter(x=>selectedCategory==="All"||String(x.category||"").toLowerCase()===selectedCategory.toLowerCase());
+ const items=menu.filter(x=>x.available!==false).filter(x=>selectedCategory==="All"||String(x.category||"").toLowerCase()===selectedCategory.toLowerCase());
  $("menuStatus").textContent=`${items.length} items`;
  $("menuList").innerHTML=items.length?items.map(item=>`<article class="menu-item">
   <img src="${escapeHTML(item.image||item.imageUrl||"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500&q=80")}" alt="${escapeHTML(item.name)}" loading="lazy">
@@ -162,6 +165,8 @@ $("cartBackdrop").addEventListener("click",e=>{if(e.target===$("cartBackdrop"))c
 $("year").textContent=new Date().getFullYear();
 $("reserveDate").min=new Date().toISOString().slice(0,10);
 function setMessage(id,text,type="error"){$(id).textContent=text;$(id).className=`message ${type}`}
+function updateCustomerUI(){if(loggedInUser){$("loginOpen").textContent="Logged in ✓";$("loginOpen").classList.remove("light");$("orderPhone").value=loggedInUser.phone;$("loginPhone").value=loggedInUser.phone}else{$("loginOpen").textContent="Log in";$("loginOpen").classList.add("light")}}
+function phoneDocId(phone){return String(phone).replace(/\D/g,"")}
 function openLogin(){$("loginBackdrop").classList.add("open");$("loginMessage").textContent=""}
 function closeLogin(){$("loginBackdrop").classList.remove("open")}
 $("loginOpen").addEventListener("click",openLogin);
@@ -175,11 +180,12 @@ $("sendDemoCode").addEventListener("click",()=>{
  $("otpEntry").style.display="block";$("otpInput").value="";
  setMessage("loginMessage","Your demo code is ready. Enter the code shown above.","success");
 });
-$("verifyDemoCode").addEventListener("click",()=>{
+$("verifyDemoCode").addEventListener("click",async()=>{
  if(!demoOtp||$("otpInput").value.trim()!==demoOtp){setMessage("loginMessage","That code doesn't match. Try again.");return}
  loggedInUser={phone:$("loginPhone").value.trim()};
- $("loginOpen").textContent="Logged in ✓";$("loginOpen").classList.remove("light");
- setMessage("loginMessage","You're logged in on this device.","success");demoOtp=null;
+ localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));
+ try{await setDoc(doc(db,"customers",phoneDocId(loggedInUser.phone)),{phone:loggedInUser.phone,lastLoginAt:serverTimestamp()},{merge:true})}catch(err){console.warn("Customer profile save failed",err)}
+ updateCustomerUI();setMessage("loginMessage","You're logged in on this device.","success");demoOtp=null;
  setTimeout(closeLogin,700);
 });
 function requireDemoLogin(){if(loggedInUser)return true;openLogin();setMessage("loginMessage","Please log in before continuing.");return false}
@@ -200,21 +206,30 @@ $("submitOrder").addEventListener("click",async()=>{
  const btn=$("submitOrder");btn.disabled=true;btn.textContent="Sending order…";setMessage("cartMessage","");
  const total=entries.reduce((s,x)=>s+x.qty*Number(x.price),0);
  try{
-  await addDoc(collection(db,"orders"),{customerName,phone:$("orderPhone").value.trim(),tableNumber,notes:$("orderNotes").value.trim(),items:entries.map(({id,name,price,qty})=>({id,name,price,quantity:qty})),total,status:"new",createdAt:serverTimestamp()});
+  await addDoc(collection(db,"orders"),{customerName,phone:loggedInUser.phone,customerPhoneKey:phoneDocId(loggedInUser.phone),tableNumber,notes:$("orderNotes").value.trim(),items:entries.map(({id,name,price,qty})=>({id,name,price,quantity:qty})),total,status:"new",createdAt:serverTimestamp()});
   cart={};renderCart();closeCart();$("orderForm").reset();setMessage("orderMessage","Order sent! Your waiter will bring it to your table.","success");
  }catch(err){setMessage("cartMessage",`Couldn't place order: ${err.message}`)}
  finally{btn.disabled=false;btn.textContent="Place order"}
 });
 
+async function loadMyOrders(){
+ if(!loggedInUser){openLogin();return}
+ $("myOrders").style.display="block";$("myOrdersList").innerHTML='<div class="empty">Loading your orders…</div>';
+ try{const snap=await getDocs(query(collection(db,"orders"),where("customerPhoneKey","==",phoneDocId(loggedInUser.phone))));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.createdAt?.toDate?.()||0)-new Date(a.createdAt?.toDate?.()||0));
+ $("myOrdersList").innerHTML=rows.length?rows.map(o=>`<div class="cart-line"><div><strong>Order #${escapeHTML(o.id.slice(0,6))}</strong><div class="muted">Table ${escapeHTML(o.tableNumber||"—")}</div><div class="muted">${(o.items||[]).map(i=>`${escapeHTML(i.name)} × ${Number(i.quantity||1)}`).join(", ")}</div></div><div><strong>${money(o.total)}</strong><div class="message">${escapeHTML(o.status||"new")}</div></div></div>`).join(""):'<div class="empty">No orders found for this phone number yet.</div>';
+ }catch(err){$("myOrdersList").textContent=`Could not load orders: ${err.message}`}
+}
+$("myOrdersOpen").addEventListener("click",loadMyOrders);$("refreshMyOrders").addEventListener("click",loadMyOrders);
 function fillTables(list){
  tables=list;
  const select=$("tableSelect"),current=select.value;
  const available=list.filter(t=>t.available!==false&&String(t.status||"available").toLowerCase()!=="occupied");
  if(available.length){select.innerHTML='<option value="">Choose a table</option>'+available.map(t=>{const n=t.number??t.tableNumber??t.id;return `<option value="${escapeHTML(n)}">Table ${escapeHTML(n)}</option>`}).join("");}
  else{select.innerHTML='<option value="">Choose a table</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">Table ${i+1}</option>`).join("")}
- if(current&&[...select.options].some(o=>o.value===current))select.value=current;
+ if(qrTable&&[...select.options].some(o=>o.value===qrTable)){select.value=qrTable;select.disabled=true}else if(current&&[...select.options].some(o=>o.value===current))select.value=current;
 }
-renderCategories();renderMenu();renderCart();fillTables([]);
+renderCategories();renderMenu();renderCart();fillTables([]);updateCustomerUI();
+if(qrTable){$("tableSelect").value=qrTable;$("tableSelect").disabled=true;}
 onSnapshot(collection(db,"menu"),snap=>{
  if(!snap.empty){menu=snap.docs.map(d=>({id:d.id,...d.data()}));renderMenu();$("menuStatus").textContent=`${menu.length} items · live menu`}
 },err=>{console.warn("Menu sync unavailable; showing sample menu.",err);$("menuStatus").textContent="Sample menu"});
