@@ -238,8 +238,10 @@ $("submitOrder").addEventListener("click",async()=>{
 });
 
 async function loadMyOrders(){
-  // Always reveal the section first, so the button never appears to do nothing.
-  $("myOrders").style.display="block";
+  // Reveal the section and move the page to it so customers can see it immediately.
+  const ordersSection=$("myOrders");
+  ordersSection.style.display="block";
+  ordersSection.scrollIntoView({behavior:"smooth",block:"start"});
   $("myOrdersList").innerHTML='<div class="empty">Checking your sign-in…</div>';
   try{
     if(!loggedInUser || !loggedInUser.phone){
@@ -266,7 +268,11 @@ async function loadMyOrders(){
     $("myOrdersList").innerHTML=`<div class="empty">Could not load orders: ${escapeHTML(err.message)}<br><br>Check that Anonymous sign-in is enabled and that the published Firestore rules allow customers to read orders matching their customerUid.</div>`;
   }
 }
-$("myOrdersOpen").addEventListener("click",loadMyOrders);$("refreshMyOrders").addEventListener("click",loadMyOrders);
+$("myOrdersOpen").addEventListener("click",(event)=>{
+  event.preventDefault();
+  loadMyOrders();
+});
+$("refreshMyOrders").addEventListener("click",loadMyOrders);
 function fillTables(list){
  tables=list;
  const select=$("tableSelect"),current=select.value;
