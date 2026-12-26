@@ -2,378 +2,122 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fcfbf9">
 <title>CAFÉ — Order & Reserve</title>
 <style>
-:root{--ink:#202124;--muted:#777;--line:#ececec;--soft:#f7f7f5;--accent:#9a704b;--accent-dark:#765236;--green:#287b50}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:#fff}button,input,select,textarea{font:inherit}button{cursor:pointer}
-header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px);position:sticky;top:0;background:#fff;z-index:20}
-.logo{font-size:25px;font-weight:850;letter-spacing:4px}.nav{display:flex;align-items:center;gap:28px}.nav a{color:#555;text-decoration:none;font-size:14px}.nav a:hover{color:var(--accent-dark)}
-.btn{border:0;border-radius:10px;padding:12px 17px;background:var(--accent);color:white;font-weight:700}.btn:hover{background:var(--accent-dark)}.btn.light{background:#f1ece7;color:var(--accent-dark)}.btn.dark{background:#242424}.btn:disabled{opacity:.55;cursor:not-allowed}
-.hero{min-height:440px;background:linear-gradient(90deg,#171411d9,#17141150),url('https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1800&q=85') center/cover;display:flex;align-items:center;padding:70px max(8vw,24px);color:#fff}
-.hero-copy{max-width:560px}.eyebrow{font-size:11px;letter-spacing:3px;font-weight:800;color:#d9b895}.hero h1{font-size:clamp(42px,6vw,70px);line-height:1.02;margin:16px 0}.hero p{color:#f1eee9;line-height:1.7;max-width:440px;margin-bottom:25px}
-section.content{padding:65px max(5vw,20px)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:25px}.section-head h2{font-size:30px;margin:0 0 7px}.section-head p{margin:0;color:var(--muted);font-size:14px}
-.category-bar{display:flex;gap:9px;overflow:auto;padding:2px 0 17px;margin-bottom:15px}.category{white-space:nowrap;border:1px solid #e8e4df;background:#fff;border-radius:30px;padding:10px 16px;color:#555;font-size:13px}.category.active{background:#292522;color:#fff;border-color:#292522}
-.menu-list{display:flex;flex-direction:column;gap:0}.menu-item{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:17px;align-items:center;padding:17px 0;border-bottom:1px solid var(--line)}.menu-item img{width:112px;height:96px;object-fit:cover;border-radius:12px;background:var(--soft)}.item-name{font-weight:750;margin-bottom:6px}.item-desc{font-size:13px;line-height:1.5;color:var(--muted);max-width:560px}.item-price{font-weight:750;margin-top:8px}.add-btn{background:#f2eee9;color:var(--accent-dark);border:0;border-radius:9px;padding:10px 14px;font-weight:750}.add-btn:hover{background:#e9dfd5}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}.panel{border:1px solid var(--line);border-radius:16px;padding:23px;background:#fff}.panel h3{margin:0 0 8px;font-size:20px}.panel p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 18px}
-label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}input,select,textarea{width:100%;border:1px solid #dedede;border-radius:9px;padding:12px 13px;background:#fff;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #9a704b17}textarea{resize:vertical;min-height:76px}
-.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{width:100%;margin-top:16px}
-.cart-float{position:fixed;right:22px;bottom:22px;z-index:30;box-shadow:0 8px 30px #0002;border-radius:30px;padding:14px 20px}.cart-count{background:#fff;color:var(--accent-dark);border-radius:20px;padding:2px 7px;margin-left:6px}
-footer{padding:30px 5vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:12px}
-.modal-backdrop{position:fixed;inset:0;background:#0007;z-index:50;display:none;justify-content:flex-end}
-.login-backdrop{position:fixed;inset:0;background:#0008;z-index:80;display:none;align-items:center;justify-content:center;padding:18px}.login-backdrop.open{display:flex}.login-card{width:min(420px,100%);background:#fff;border-radius:20px;padding:26px;box-shadow:0 24px 70px #0003}.login-card h2{margin:0 0 8px}.login-card p{color:var(--muted);font-size:13px;line-height:1.55}.demo-code{display:none;background:#f5f0eb;border:1px dashed #b99b80;border-radius:10px;padding:12px;margin-top:12px;font-weight:800;letter-spacing:5px;text-align:center;color:#67472f}.login-actions{display:flex;gap:10px;margin-top:16px}.login-actions button{flex:1}.modal-backdrop.open{display:flex}.cart-panel{background:#fff;width:min(470px,100%);height:100%;padding:25px;overflow:auto;box-shadow:-10px 0 40px #0002}.cart-top{display:flex;justify-content:space-between;align-items:center}.cart-top h2{margin:0}.close{background:#f2f2f2;border:0;border-radius:50%;width:36px;height:36px;font-size:20px}.cart-line{display:grid;grid-template-columns:1fr auto;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:9px;margin-top:8px}.qty button{border:1px solid #ddd;background:#fff;border-radius:7px;width:27px;height:27px}.cart-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:20px 0}.empty{text-align:center;color:#999;padding:35px 10px;font-size:14px}.message{font-size:13px;line-height:1.5;margin-top:12px}.success{color:var(--green)}.error{color:#b83d3d}
-@media(max-width:700px){header{height:65px}.nav{gap:13px}.nav a{display:none}.hero{min-height:390px;padding:55px 23px}.hero h1{font-size:48px}section.content{padding:48px 19px}.section-head h2{font-size:26px}.two-col{grid-template-columns:1fr}.menu-item{grid-template-columns:86px minmax(0,1fr) auto;gap:11px}.menu-item img{width:86px;height:86px}.item-desc{font-size:12px}.add-btn{padding:9px 10px}.field-row{grid-template-columns:1fr}footer{flex-direction:column}}
-
-/* CAFÉ premium refresh */
-:root{--ink:#24211d;--muted:#817a71;--line:#e9e3da;--soft:#f6f3ee;--accent:#a8784f;--accent-dark:#765238;--green:#2e8057}
-body{background:#fcfbf9;color:var(--ink);font-family:Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:.005em}
-header{height:82px;padding:0 clamp(20px,6vw,96px);background:#fcfbf9ed;backdrop-filter:blur(18px);border-bottom:1px solid #e9e3daaa}
-.logo{font-size:27px;letter-spacing:5px}.logo-dot,.footer-brand strong span{color:var(--accent)}
-.main-nav{gap:clamp(12px,2vw,28px)}.main-nav>a{font-size:13px;font-weight:650;color:#625c54}.main-nav .nav-cta{padding:12px 17px;border:1px solid #d9cbbd;border-radius:999px;color:#79583d}.main-nav .nav-cta-dark{background:#28241f;color:#fff;border-color:#28241f}.main-nav .nav-cta:hover{transform:translateY(-1px);background:#efe8df}.main-nav .nav-cta-dark:hover{background:#4a3a2d;color:#fff}
-.more-wrap{position:relative}.more-button{width:43px;height:43px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:27px;line-height:10px;color:#403a33;letter-spacing:1px}.more-menu{display:none;position:absolute;right:0;top:54px;width:190px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 18px 50px #2a21151c;z-index:40}.more-menu.open{display:grid}.more-menu button{border:0;background:transparent;text-align:left;padding:12px;border-radius:9px;color:#38322c;font-size:13px}.more-menu button:hover{background:#f5f1eb}
-.hero{min-height:590px;padding:90px clamp(25px,10vw,160px);background-image:linear-gradient(90deg,#171411dc 0%,#1714119c 48%,#1714111f 100%),url('https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1800&q=90');background-position:center;background-size:cover}.hero-copy{max-width:590px}.eyebrow,.reserve-eyebrow{font-size:10px;letter-spacing:3.4px}.hero h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(54px,7vw,88px);line-height:.98;letter-spacing:-2px}.hero p{font-size:15px;max-width:460px}.btn{border-radius:999px;padding:14px 21px;background:var(--accent);box-shadow:0 8px 20px #8c654022;transition:.2s}.btn:hover{transform:translateY(-2px);background:var(--accent-dark)}
-section.content{padding:86px clamp(20px,7vw,110px)}.section-head h2{font-family:Georgia,serif;font-size:clamp(32px,4vw,46px);font-weight:500;letter-spacing:-1px}.section-head p{font-size:14px}.menu-item{padding:22px 0;grid-template-columns:128px minmax(0,1fr) auto;gap:21px}.menu-item img{width:128px;height:108px;border-radius:15px}.item-name{font-size:16px}.item-desc{font-size:13px}.item-price{color:var(--accent-dark)}.add-btn{border-radius:999px;padding:11px 17px}
-.reserve-section{background:linear-gradient(180deg,#f5f1eb 0%,#f9f7f3 100%)}.reserve-section .section-head{align-items:center}.live-pill{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #d9e5dc;border-radius:999px;background:#f4faf5;color:#397452;font-size:11px;font-weight:700}.live-pill i{width:7px;height:7px;border-radius:50%;background:#409a65;box-shadow:0 0 0 4px #409a651a}.reservation-layout{display:grid;grid-template-columns:minmax(290px,.78fr) minmax(0,1.22fr);gap:20px;align-items:stretch}.panel{border:1px solid #e9e2d8;border-radius:21px;padding:26px;background:#fff;box-shadow:0 12px 38px #49351d08}.panel h3{font-family:Georgia,serif;font-size:26px;font-weight:500;letter-spacing:-.5px}.panel p{font-size:13px}.panel-kicker{font-size:9px;letter-spacing:2.2px;color:#a27a56;font-weight:800;margin-bottom:10px}.reservation-form label,.order-panel label{color:#51483e;font-size:11px;letter-spacing:.4px}.reservation-form input,.reservation-form select,.order-panel input,.order-panel select,.order-panel textarea{border-radius:11px;border-color:#e8e1d8;background:#fdfcfb;padding:13px 14px;font-size:13px}.reservation-form .field-row{gap:11px}.selected-table{margin-top:15px;border:1px dashed #d7c8b7;border-radius:11px;padding:12px;color:#8a715a;font-size:12px;background:#fbf8f4}.selected-table.chosen{border-style:solid;background:#f2f7f2;border-color:#b7d2bd;color:#356e49;font-weight:750}.full{margin-top:14px}.table-panel{background:#fffefa}.table-panel-head{display:flex;justify-content:space-between;align-items:start;gap:15px}.table-legend{display:grid;gap:9px;font-size:10px;color:#777;white-space:nowrap}.table-legend span{display:flex;align-items:center;gap:7px}.table-legend i{display:inline-block;width:10px;height:10px;border-radius:3px}.legend-free{background:#f0e7db;border:1px solid #d9c6b1}.legend-busy{background:#cfe6d4;border:1px solid #9fc7a8}.floor-label{text-align:center;font-size:9px;letter-spacing:2.5px;color:#a59a8c;margin:14px 0 17px}.table-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;max-width:560px;margin:0 auto}.cafe-table{min-height:84px;border:1px solid #dfd0bd;border-radius:15px;background:linear-gradient(145deg,#faf5ee,#eee4d8);color:#68513d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative;transition:.18s}.cafe-table strong{font-size:15px}.cafe-table small{font-size:9px;letter-spacing:.6px;color:#917d68}.cafe-table.available:hover{transform:translateY(-3px);border-color:#ae8967;box-shadow:0 8px 18px #76523818}.cafe-table.selected{background:#302b25;color:#fff;border-color:#302b25;box-shadow:0 8px 20px #302b2530}.cafe-table.selected small{color:#e4d6c6}.cafe-table.reserved{background:#cfe6d4;border:1px solid #a8cdb0;color:#386849;cursor:not-allowed;opacity:1}.cafe-table.reserved small{color:#477b56}.cafe-table.reserved:after{content:"";position:absolute;inset:5px;border:1px solid #a8cdb088;border-radius:10px;pointer-events:none}.table-note{text-align:center;margin-top:18px;padding:12px;border-radius:10px;background:#f7f4ef;color:#82776b;font-size:11px}.floor-bottom{margin:20px 0 0}.order-strip{margin-top:22px;border-radius:18px;background:#29251f;color:#fff;padding:25px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px}.order-strip h3{font-family:Georgia,serif;font-size:25px;font-weight:500;margin:4px 0}.order-strip p{color:#c7bfb5;margin:0}.order-strip .panel-kicker{color:#d3a77e}.order-strip .btn{background:#c18d61;color:#fff;text-decoration:none;white-space:nowrap}.order-form-wrap{margin-top:22px}.order-panel{display:grid;grid-template-columns:1fr;gap:8px}.order-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.order-panel textarea{min-height:65px}.message{font-size:12px}.my-orders-spacer{scroll-margin-top:95px}
-footer{padding:35px clamp(20px,7vw,110px);align-items:center;background:#24211d;color:#c9c0b5;border:0}.footer-brand{display:grid;gap:5px}.footer-brand strong{font-size:21px;letter-spacing:4px;color:#fff}.footer-brand small{font-size:11px;color:#a79d91}.logout-button{border:1px solid #665b4e;background:transparent;color:#eee6dc;border-radius:999px;padding:10px 16px;font-size:11px}.logout-button:hover{background:#3a342c}
-#myOrders{scroll-margin-top:95px}.login-card{border-radius:22px}.cart-panel{padding:28px}
-@media(max-width:850px){.reservation-layout{grid-template-columns:1fr}.reservation-form{order:2}.table-panel{order:1}.hero{min-height:500px}.order-fields{grid-template-columns:1fr 1fr}}
-@media(max-width:700px){header{height:70px;padding:0 16px}.logo{font-size:23px}.main-nav{gap:8px}.main-nav>a:not(.nav-cta){display:none}.main-nav .nav-cta{font-size:10px;padding:10px 11px}.more-button{width:38px;height:38px}.hero{min-height:480px;padding:65px 23px}.hero h1{font-size:54px}.section-head{align-items:flex-start;flex-direction:column}.live-pill{align-self:flex-start}.table-panel-head{flex-direction:column}.table-legend{display:flex;gap:14px}.table-grid{gap:9px}.cafe-table{min-height:72px;border-radius:12px}.order-strip{align-items:flex-start;flex-direction:column;padding:23px}.order-fields{grid-template-columns:1fr}.menu-item{grid-template-columns:82px minmax(0,1fr) auto;gap:10px}.menu-item img{width:82px;height:82px}.item-name{font-size:14px}.item-desc{font-size:11px}.add-btn{padding:9px 11px;font-size:11px}footer{flex-wrap:wrap;gap:18px}.footer-brand{width:100%}}
-
+:root{--ink:#24211d;--muted:#817a71;--line:#e9e3da;--soft:#f6f3ee;--accent:#a8784f;--dark:#765238;--green:#2e8057}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fcfbf9;color:var(--ink);font-family:Inter,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{height:76px;padding:0 6vw;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;background:#fcfbf9ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.logo{font-size:26px;font-weight:850;letter-spacing:5px;color:inherit;text-decoration:none}.logo span,footer strong span{color:var(--accent)}
+nav{display:flex;align-items:center;gap:22px}nav a{color:#625c54;text-decoration:none;font-size:13px;font-weight:650}.btn{display:inline-block;border:0;border-radius:999px;padding:13px 19px;background:var(--accent);color:white;font-weight:750;text-decoration:none}.btn:hover{background:var(--dark)}.btn.dark{background:#28241f}.btn.light{background:#f1ece7;color:var(--dark)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.hero{min-height:540px;padding:85px 10vw;display:flex;align-items:center;color:white;background:linear-gradient(90deg,#171411df,#17141155),url('https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1800&q=90') center/cover}.hero-copy{max-width:580px}.eyebrow,.kicker{font-size:10px;letter-spacing:3px;font-weight:800;color:#d9b895}.hero h1{font:500 clamp(52px,7vw,84px)/.98 Georgia,serif;margin:18px 0}.hero p{max-width:450px;color:#f1eee9;line-height:1.7;margin-bottom:26px}
+section.content{padding:75px 7vw}.section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:25px}.section-head h2{font:500 clamp(32px,4vw,46px) Georgia,serif;margin:8px 0}.section-head p,.panel p{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
+.category-bar{display:flex;gap:9px;overflow:auto;padding:5px 0 18px}.category{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:30px;padding:10px 16px;color:#555}.category.active{background:#292522;color:white}
+.menu-list{display:flex;flex-direction:column}.menu-item{display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:18px;padding:19px 0;border-bottom:1px solid var(--line)}.menu-item img{width:120px;height:100px;object-fit:cover;border-radius:14px}.item-name{font-weight:750;margin-bottom:6px}.item-desc{font-size:13px;color:var(--muted);line-height:1.5}.item-price{font-weight:750;color:var(--dark);margin-top:8px}.add-btn{border:0;border-radius:30px;background:#f1ece7;color:var(--dark);padding:11px 16px;font-weight:750}
+.reserve-section{background:linear-gradient(#f5f1eb,#faf8f4)}.live-pill{padding:10px 14px;border:1px solid #d9e5dc;border-radius:30px;background:#f4faf5;color:#397452;font-size:11px;font-weight:700}.reservation-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:0 12px 35px #49351d08}.panel h3{font:500 25px Georgia,serif;margin:8px 0}.panel-kicker{font-size:9px;letter-spacing:2px;color:var(--accent);font-weight:800}
+label{display:block;font-size:12px;font-weight:700;margin:13px 0 7px;color:#51483e}input,select,textarea{width:100%;border:1px solid #e4ddd4;border-radius:10px;padding:12px;background:#fdfcfb;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}textarea{min-height:65px;resize:vertical}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{width:100%;margin-top:15px}.message{font-size:12px;line-height:1.5;margin-top:12px}.success{color:var(--green)}.error{color:#b83d3d}.selected-table{margin-top:14px;border:1px dashed #d7c8b7;border-radius:10px;padding:12px;color:#8a715a;font-size:12px;background:#fbf8f4}.selected-table.chosen{background:#f2f7f2;border-style:solid;color:#356e49}
+.table-panel{background:#fffefa}.table-panel-head{display:flex;justify-content:space-between;gap:15px}.table-legend{display:grid;gap:8px;font-size:10px;color:#777}.table-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#f0e7db;margin-right:6px}.table-legend span:last-child i{background:#cfe6d4}.floor-label{text-align:center;font-size:9px;letter-spacing:2px;color:#a59a8c;margin:18px 0}.table-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:560px;margin:auto}.cafe-table{min-height:78px;border:1px solid #dfd0bd;border-radius:14px;background:linear-gradient(145deg,#faf5ee,#eee4d8);color:#68513d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.cafe-table small{font-size:9px}.cafe-table.selected{background:#302b25;color:white}.cafe-table.reserved{background:#cfe6d4;border-color:#a8cdb0;color:#386849;cursor:not-allowed}.table-note{text-align:center;margin-top:16px;padding:12px;background:#f7f4ef;color:#82776b;font-size:11px;border-radius:9px}
+.order-strip{margin-top:22px;border-radius:18px;background:#29251f;color:white;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px}.order-strip p{color:#c7bfb5}.order-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+footer{padding:32px 7vw;background:#24211d;color:#c9c0b5;display:flex;justify-content:space-between;align-items:center;gap:15px}footer strong{font-size:21px;letter-spacing:4px;color:white}.footer-brand small{display:block;color:#a79d91;font-size:11px;margin-top:5px}.logout-button{border:1px solid #665b4e;background:transparent;color:#eee6dc;border-radius:30px;padding:10px 15px}
+.modal-backdrop,.login-backdrop{display:none;position:fixed;inset:0;z-index:50;background:#0008}.modal-backdrop.open{display:flex;justify-content:flex-end}.login-backdrop.open{display:flex;align-items:center;justify-content:center;padding:18px}.cart-panel,.login-card{background:white;padding:25px}.cart-panel{width:min(460px,100%);height:100%;overflow:auto}.login-card{width:min(420px,100%);border-radius:20px}.cart-top{display:flex;justify-content:space-between;align-items:center}.cart-top h2{margin:0}.close{border:0;background:#f1f1f1;border-radius:50%;width:36px;height:36px;font-size:20px}.cart-line{display:grid;grid-template-columns:1fr auto;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:9px;margin-top:8px}.qty button{background:white;border:1px solid #ddd;border-radius:7px;width:28px;height:27px}.cart-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:20px 0}.empty{text-align:center;color:#999;padding:30px 10px;font-size:13px}.cart-float{position:fixed;right:20px;bottom:20px;z-index:30;box-shadow:0 8px 25px #0002}.cart-count{background:white;color:var(--dark);border-radius:20px;padding:2px 7px;margin-left:5px}.demo-code{display:none;background:#f5f0eb;border:1px dashed #b99b80;border-radius:10px;padding:12px;margin-top:12px;font-weight:800;letter-spacing:5px;text-align:center;color:#67472f}
+#myOrders{display:none;scroll-margin-top:90px}
+@media(max-width:800px){nav{gap:10px}nav a:not(.nav-cta){display:none}.reservation-layout{grid-template-columns:1fr}.table-panel{order:1}.reservation-form{order:2}.order-fields{grid-template-columns:1fr 1fr}.hero{min-height:470px}}
+@media(max-width:600px){header{height:68px;padding:0 16px}.logo{font-size:22px}.nav-cta{font-size:10px;padding:10px}.hero{padding:55px 22px;min-height:440px}.hero h1{font-size:53px}section.content{padding:48px 18px}.section-head{align-items:flex-start;flex-direction:column}.menu-item{grid-template-columns:78px 1fr auto;gap:10px}.menu-item img{width:78px;height:78px}.item-name{font-size:13px}.item-desc{font-size:11px}.add-btn{padding:9px 10px;font-size:11px}.field-row,.order-fields{grid-template-columns:1fr}.table-grid{gap:8px}.cafe-table{min-height:67px;font-size:12px}.order-strip{align-items:flex-start;flex-direction:column}footer{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
-<header>
-  <a class="logo" href="#top" style="color:inherit;text-decoration:none">CAFÉ<span class="logo-dot">.</span></a>
-  <nav class="nav main-nav">
-    <a href="#menu">Menu</a>
-    <a href="#about">Our story</a>
-    <a class="nav-cta" href="#reserve">Reserve a table</a>
-    <a class="nav-cta nav-cta-dark" href="#orderFormSection">Order to your table</a>
-    <div class="more-wrap">
-      <button class="more-button" id="moreButton" aria-label="More options" aria-expanded="false">···</button>
-      <div class="more-menu" id="moreMenu">
-        <button id="loginOpen">Log in</button>
-        <button id="myOrdersOpen" type="button">My orders</button>
-        <button id="headerCart">Your order <span class="cart-count" id="cartCount">0</span></button>
-      </div>
-    </div>
-  </nav>
-</header>
-
-<main id="top"><section class="hero">
-  <div class="hero-copy">
-    <div class="eyebrow">GOOD FOOD. GOOD MOMENTS.</div>
-    <h1>Your table.<br>Your favourites.</h1>
-    <p>Freshly prepared favourites, great coffee and a place to enjoy the moment. Browse the menu and order straight to your table.</p>
-    <a class="btn" href="#menu" style="display:inline-block;text-decoration:none">Explore the menu</a>
-  </div>
-</section>
-
-<section class="content" id="menu">
-  <div class="section-head"><div><h2>Our menu</h2><p>Find something you'll love.</p></div><span class="muted" id="menuStatus">Menu</span></div>
-  <div class="category-bar" id="categories"></div>
-  <div class="menu-list" id="menuList"></div>
-</section>
-
-<section class="content reserve-section" id="reserve">
-  <div class="section-head"><div><div class="eyebrow reserve-eyebrow">YOUR NEXT CAFÉ MOMENT</div><h2>Make a reservation</h2><p>Choose your date, time and a table that is still available.</p></div><span class="live-pill"><i></i> Live table availability</span></div>
-  <div class="reservation-layout">
-    <form class="panel reservation-form" id="reservationForm">
-      <div class="panel-kicker">01 / YOUR VISIT</div><h3>Reserve your table</h3><p>Pick a date and time first. Reserved tables will appear in green and cannot be selected.</p>
-      <label>Your name</label><input name="customerName" required placeholder="Full name">
-      <label>Phone number</label><input name="phone" required type="tel" placeholder="Phone number">
-      <div class="field-row"><div><label>Guests</label><select name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><div><label>Date</label><input name="date" type="date" required id="reserveDate"></div></div>
-      <label>Time</label><input name="time" type="time" required id="reserveTime">
-      <input type="hidden" name="tableNumber" id="reservationTableNumber">
-      <div class="selected-table" id="selectedTableLabel">Choose an available table</div>
-      <button class="btn full" type="submit">Request reservation <span>→</span></button><div class="message" id="reservationMessage" aria-live="polite"></div>
-    </form>
-    <div class="panel table-panel">
-      <div class="table-panel-head"><div><div class="panel-kicker">02 / FLOOR PLAN</div><h3>Choose your table</h3><p>Tap any available table to select it.</p></div><div class="table-legend"><span><i class="legend-free"></i>Available</span><span><i class="legend-busy"></i>Reserved</span></div></div>
-      <div class="floor-label">WINDOW SIDE</div>
-      <div class="table-grid" id="reservationTableGrid" aria-label="Restaurant table availability"></div>
-      <div class="floor-label floor-bottom">CAFÉ ENTRANCE · COUNTER</div>
-      <div class="table-note" id="tableAvailabilityNote">Select a date and time to see availability.</div>
-    </div>
-  </div>
-  <div class="order-strip" id="orderToTable"><div><div class="panel-kicker">PREFER TO ORDER?</div><h3>Already here? Order to your table.</h3><p>Choose your favourites and we'll bring them straight to you.</p></div><a class="btn" href="#orderFormSection">Order to your table <span>→</span></a></div>
-  <div class="order-form-wrap" id="orderFormSection">
-    <form class="panel order-panel" id="orderForm" onsubmit="return false">
-      <div><div class="panel-kicker">TABLE SERVICE</div><h3>Order to your table</h3><p>Add items to your basket, then tell us where you are sitting.</p></div>
-      <div class="order-fields"><div><label>Your name</label><input id="orderName" required placeholder="Full name"></div><div><label>Table number</label><select id="tableSelect" required><option value="">Choose a table</option></select></div><div><label>Phone number</label><input id="orderPhone" type="tel" placeholder="Log in first" readonly></div></div>
-      <label>Special instructions</label><textarea id="orderNotes" placeholder="Anything we should know?"></textarea>
-      <button class="btn full" type="button" id="openCartFromForm">Review basket & order <span>→</span></button><div class="message" id="orderMessage" aria-live="polite"></div>
-    </form>
-  </div>
-</section>
-<section class="content" id="myOrders" style="display:none"><div class="section-head"><div><h2>My orders</h2><p>Your order history for this phone number.</p></div><button class="btn light" id="refreshMyOrders">Refresh</button></div><div class="panel" id="myOrdersList"><div class="empty">Log in to see your orders.</div></div></section>
-<section class="content" id="about">
-  <div class="section-head"><div><h2>A little about CAFÉ</h2><p>A relaxed place for coffee, food and good company.</p></div></div>
-  <div class="panel"><p style="margin:0">Drop in for your usual coffee, meet friends over a meal, or order your favourites to your table. We look forward to welcoming you.</p></div>
-</section>
-
+<header><a class="logo" href="#top">CAFÉ<span>.</span></a><nav><a href="#menu">Menu</a><a href="#about">Our story</a><a class="btn light nav-cta" href="#reserve">Reserve a table</a><a class="btn dark nav-cta" href="#orderFormSection">Order to your table</a><button class="btn light" id="loginOpen">Log in</button><button class="btn light" id="myOrdersOpen">My orders</button></nav></header>
+<main id="top">
+<section class="hero"><div class="hero-copy"><div class="eyebrow">GOOD FOOD. GOOD MOMENTS.</div><h1>Your table.<br>Your favourites.</h1><p>Freshly prepared favourites, great coffee and a place to enjoy the moment. Browse the menu and order straight to your table.</p><a class="btn" href="#menu">Explore the menu</a></div></section>
+<section class="content" id="menu"><div class="section-head"><div><h2>Our menu</h2><p>Find something you'll love.</p></div><span id="menuStatus">Menu</span></div><div class="category-bar" id="categories"></div><div class="menu-list" id="menuList"></div></section>
+<section class="content reserve-section" id="reserve"><div class="section-head"><div><div class="eyebrow" style="color:#a27a56">YOUR NEXT CAFÉ MOMENT</div><h2>Make a reservation</h2><p>Choose your date, time and a table that is still available.</p></div><span class="live-pill">● Live table availability</span></div>
+<div class="reservation-layout">
+<form class="panel reservation-form" id="reservationForm"><div class="panel-kicker">01 / YOUR VISIT</div><h3>Reserve your table</h3><p>Pick a date and time first. Reserved tables appear in green.</p><label>Your name</label><input name="customerName" required maxlength="80" placeholder="Full name"><label>Phone number</label><input name="phone" required type="tel" maxlength="30" placeholder="Phone number"><div class="field-row"><div><label>Guests</label><select name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><div><label>Date</label><input name="date" type="date" required id="reserveDate"></div></div><label>Time</label><input name="time" type="time" required id="reserveTime"><input type="hidden" name="tableNumber" id="reservationTableNumber"><div class="selected-table" id="selectedTableLabel">Choose an available table</div><button class="btn full" type="submit">Request reservation →</button><div class="message" id="reservationMessage" aria-live="polite"></div></form>
+<div class="panel table-panel"><div class="table-panel-head"><div><div class="panel-kicker">02 / FLOOR PLAN</div><h3>Choose your table</h3><p>Tap any available table to select it.</p></div><div class="table-legend"><span><i></i>Available</span><span><i></i>Reserved</span></div></div><div class="floor-label">WINDOW SIDE</div><div class="table-grid" id="reservationTableGrid"></div><div class="floor-label">CAFÉ ENTRANCE · COUNTER</div><div class="table-note" id="tableAvailabilityNote">Select a date and time to see availability.</div></div></div>
+<div class="order-strip"><div><div class="panel-kicker">PREFER TO ORDER?</div><h3>Already here? Order to your table.</h3><p>Choose your favourites and we'll bring them straight to you.</p></div><a class="btn" href="#orderFormSection">Order to your table →</a></div>
+<div id="orderFormSection" style="margin-top:22px"><form class="panel" id="orderForm"><div class="panel-kicker">TABLE SERVICE</div><h3>Order to your table</h3><p>Add items to your basket, then tell us where you are sitting.</p><div class="order-fields"><div><label>Your name</label><input id="orderName" required placeholder="Full name"></div><div><label>Table number</label><select id="tableSelect" required><option value="">Choose a table</option></select></div><div><label>Phone number</label><input id="orderPhone" readonly placeholder="Log in first"></div></div><label>Special instructions</label><textarea id="orderNotes" placeholder="Anything we should know?"></textarea><button class="btn full" type="button" id="openCartFromForm">Review basket & order →</button><div class="message" id="orderMessage"></div></form></div></section>
+<section class="content" id="myOrders"><div class="section-head"><div><h2>My orders</h2><p>Your order history for this device.</p></div><button class="btn light" id="refreshMyOrders">Refresh</button></div><div class="panel" id="myOrdersList"><div class="empty">Log in to see your orders.</div></div></section>
+<section class="content" id="about"><div class="section-head"><div><h2>A little about CAFÉ</h2><p>A relaxed place for coffee, food and good company.</p></div></div><div class="panel"><p>Drop in for your usual coffee, meet friends over a meal, or order your favourites to your table. We look forward to welcoming you.</p></div></section>
 </main>
-<footer><div class="footer-brand"><strong>CAFÉ<span>.</span></strong><small>Fresh moments, served daily.</small></div><span>© <span id="year"></span> CAFÉ</span><button class="logout-button" id="logoutButton" type="button">Log out ↗</button></footer>
-
-<script>
-// Fallback navigation: makes the My Orders section visible even if Firebase is still loading.
-window.openCafeOrdersSection = function () {
-  const section = document.getElementById("myOrders");
-  if (!section) return;
-  section.style.display = "block";
-  section.scrollIntoView({ behavior: "smooth", block: "start" });
-};
-</script>
-
+<footer><div class="footer-brand"><strong>CAFÉ<span>.</span></strong><small>Fresh moments, served daily.</small></div><span>© <span id="year"></span> CAFÉ</span><button class="logout-button" id="logoutButton">Log out ↗</button></footer>
 <button class="btn dark cart-float" id="floatingCart">Basket <span class="cart-count" id="floatCount">0</span></button>
-<div class="login-backdrop" id="loginBackdrop" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-  <div class="login-card">
-    <div class="cart-top"><h2 id="loginTitle">Welcome to CAFÉ</h2><button class="close" id="loginClose" aria-label="Close">×</button></div>
-    <p>Enter your phone number to receive a demo verification code.</p>
-    <label for="loginPhone">Phone number</label><input id="loginPhone" type="tel" autocomplete="tel" placeholder="e.g. 01xxxxxxxxx">
-    <button class="btn full" id="sendDemoCode" style="margin-top:14px">Generate OTP</button>
-    <div class="demo-code" id="demoCodeBox" aria-live="polite"></div>
-    <div id="otpEntry" style="display:none"><label for="otpInput">Enter the 6-digit code</label><input id="otpInput" inputmode="numeric" maxlength="6" placeholder="6-digit OTP"><button class="btn full" id="verifyDemoCode" style="margin-top:12px">Verify & log in</button></div>
-    <div class="message" id="loginMessage" aria-live="polite"></div>
-    <p style="font-size:11px;margin:14px 0 0">Demo only: this code is generated in the browser and shown here. It does not send an SMS or verify ownership of the phone number.</p>
-  </div>
-</div>
-<div class="modal-backdrop" id="cartBackdrop">
-  <aside class="cart-panel">
-    <div class="cart-top"><h2>Your basket</h2><button class="close" id="closeCart" aria-label="Close">×</button></div>
-    <div id="cartItems"></div>
-    <div class="cart-total"><span>Total</span><span id="cartTotal">0 EGP</span></div>
-    <p class="muted">To place your order, complete your name and table number in the order section.</p>
-    <button class="btn full" id="submitOrder">Place order</button><div class="message" id="cartMessage" aria-live="polite"></div>
-  </aside>
-</div>
-
+<div class="login-backdrop" id="loginBackdrop"><div class="login-card"><div class="cart-top"><h2>Welcome to CAFÉ</h2><button class="close" id="loginClose">×</button></div><p>Enter your phone number to receive a demo verification code.</p><label>Phone number</label><input id="loginPhone" type="tel" placeholder="e.g. 01xxxxxxxxx"><button class="btn full" id="sendDemoCode">Generate OTP</button><div class="demo-code" id="demoCodeBox"></div><div id="otpEntry" style="display:none"><label>Enter the 6-digit code</label><input id="otpInput" inputmode="numeric" maxlength="6"><button class="btn full" id="verifyDemoCode">Verify & log in</button></div><div class="message" id="loginMessage"></div><p style="font-size:11px">Demo only: the code is generated in this browser. No SMS is sent.</p></div></div>
+<div class="modal-backdrop" id="cartBackdrop"><aside class="cart-panel"><div class="cart-top"><h2>Your basket</h2><button class="close" id="closeCart">×</button></div><div id="cartItems"></div><div class="cart-total"><span>Total</span><span id="cartTotal">0 EGP</span></div><p>Complete your name and table number in the order section.</p><button class="btn full" id="submitOrder">Place order</button><div class="message" id="cartMessage"></div></aside></div>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, getDocs, query, where, doc, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDphNccYM8sXe2SbQAfMiiZoVB3gtjMxik",
-  authDomain: "cafedemo-c804a.firebaseapp.com",
-  projectId: "cafedemo-c804a",
-  storageBucket: "cafedemo-c804a.firebasestorage.app",
-  messagingSenderId: "758863688042",
-  appId: "1:758863688042:web:01dbfb7d8f85336054f513",
-  measurementId: "G-RTZGN7L1M5"
-};
-const app=initializeApp(firebaseConfig), db=getFirestore(app);
-const auth=getAuth(app);
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getFirestore,collection,addDoc,onSnapshot,serverTimestamp,getDocs,query,where,doc,runTransaction}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getAuth,signInAnonymously,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyDphNccYM8sXe2SbQAfMiiZoVB3gtjMxik",authDomain:"cafedemo-c804a.firebaseapp.com",projectId:"cafedemo-c804a",storageBucket:"cafedemo-c804a.firebasestorage.app",messagingSenderId:"758863688042",appId:"1:758863688042:web:01dbfb7d8f85336054f513",measurementId:"G-RTZGN7L1M5"};
+const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 let authUser=null;
-const authReady=new Promise(resolve=>{
-  const unsubscribe=onAuthStateChanged(auth,async user=>{
-    if(user){authUser=user;unsubscribe();resolve(user);return;}
-    try{
-      const credential=await signInAnonymously(auth);
-      authUser=credential.user;
-      unsubscribe();
-      resolve(authUser);
-    }catch(error){
-      console.error("Customer authentication failed:",error);
-      unsubscribe();
-      resolve(null);
-    }
-  });
-});
-const $=id=>document.getElementById(id);
+const authReady=new Promise(resolve=>{let unsub=onAuthStateChanged(auth,async user=>{if(user){authUser=user;unsub();resolve(user);return}try{const c=await signInAnonymously(auth);authUser=c.user;unsub();resolve(authUser)}catch(e){console.error("Firebase sign-in:",e);unsub();resolve(null)}})});
+const $=id=>document.getElementById(id),money=n=>`${Number(n||0).toLocaleString()} EGP`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const demoMenu=[
- {id:"espresso",name:"Espresso",category:"Coffee",description:"A rich, short shot of freshly brewed coffee.",price:65,image:"https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?auto=format&fit=crop&w=500&q=80"},
- {id:"americano",name:"Americano",category:"Coffee",description:"Espresso softened with hot water.",price:75,image:"https://images.unsplash.com/photo-1551030173-122aabc4489c?auto=format&fit=crop&w=500&q=80"},
- {id:"cappuccino",name:"Cappuccino",category:"Coffee",description:"Espresso with steamed milk and a soft foam top.",price:95,image:"https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=500&q=80"},
- {id:"latte",name:"Café Latte",category:"Coffee",description:"Smooth espresso blended with steamed milk.",price:105,image:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80"},
- {id:"iced-latte",name:"Iced Latte",category:"Cold Drinks",description:"Chilled espresso and milk over ice.",price:115,image:"https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=500&q=80"},
- {id:"lemonade",name:"Fresh Lemonade",category:"Cold Drinks",description:"Fresh lemon, a little sweetness and ice.",price:85,image:"https://images.unsplash.com/photo-1513558161293-c038b6d7b2d4?auto=format&fit=crop&w=500&q=80"},
- {id:"iced-tea",name:"Peach Iced Tea",category:"Cold Drinks",description:"Refreshing iced tea with peach.",price:90,image:"https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=500&q=80"},
- {id:"club",name:"Chicken Club Sandwich",category:"Food",description:"Grilled chicken, lettuce, tomato and house sauce.",price:185,image:"https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=500&q=80"},
- {id:"burger",name:"Classic Beef Burger",category:"Food",description:"Beef patty, cheese, lettuce and our special sauce.",price:220,image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"},
- {id:"pasta",name:"Creamy Mushroom Pasta",category:"Food",description:"Pasta tossed in a creamy mushroom sauce.",price:195,image:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=500&q=80"},
- {id:"fries",name:"Crispy Fries",category:"Sides",description:"Golden fries, served hot.",price:65,image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"},
- {id:"cheesecake",name:"Classic Cheesecake",category:"Desserts",description:"Creamy cheesecake with a biscuit base.",price:115,image:"https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=500&q=80"},
- {id:"brownie",name:"Chocolate Brownie",category:"Desserts",description:"Rich chocolate brownie, baked in-house.",price:95,image:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=500&q=80"},
- {id:"croissant",name:"Butter Croissant",category:"Bakery",description:"Flaky, buttery and freshly baked.",price:70,image:"https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=500&q=80"},
- {id:"pancakes",name:"Pancake Stack",category:"Breakfast",description:"Fluffy pancakes with maple-style syrup.",price:145,image:"https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=500&q=80"}
-];
-let menu=[...demoMenu], cart={}, selectedCategory="All", tables=[];
-let demoOtp=null, loggedInUser=null;
+{id:"espresso",name:"Espresso",category:"Coffee",description:"A rich, short shot of freshly brewed coffee.",price:65,image:"https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?auto=format&fit=crop&w=500&q=80"},
+{id:"americano",name:"Americano",category:"Coffee",description:"Espresso softened with hot water.",price:75,image:"https://images.unsplash.com/photo-1551030173-122aabc4489c?auto=format&fit=crop&w=500&q=80"},
+{id:"cappuccino",name:"Cappuccino",category:"Coffee",description:"Espresso with steamed milk and a soft foam top.",price:95,image:"https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=500&q=80"},
+{id:"latte",name:"Café Latte",category:"Coffee",description:"Smooth espresso blended with steamed milk.",price:105,image:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80"},
+{id:"iced-latte",name:"Iced Latte",category:"Cold Drinks",description:"Chilled espresso and milk over ice.",price:115,image:"https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=500&q=80"},
+{id:"lemonade",name:"Fresh Lemonade",category:"Cold Drinks",description:"Fresh lemon, a little sweetness and ice.",price:85,image:"https://images.unsplash.com/photo-1513558161293-c038b6d7b2d4?auto=format&fit=crop&w=500&q=80"},
+{id:"iced-tea",name:"Peach Iced Tea",category:"Cold Drinks",description:"Refreshing iced tea with peach.",price:90,image:"https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=500&q=80"},
+{id:"club",name:"Chicken Club Sandwich",category:"Food",description:"Grilled chicken, lettuce, tomato and house sauce.",price:185,image:"https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=500&q=80"},
+{id:"burger",name:"Classic Beef Burger",category:"Food",description:"Beef patty, cheese, lettuce and our special sauce.",price:220,image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"},
+{id:"pasta",name:"Creamy Mushroom Pasta",category:"Food",description:"Pasta tossed in a creamy mushroom sauce.",price:195,image:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=500&q=80"},
+{id:"fries",name:"Crispy Fries",category:"Sides",description:"Golden fries, served hot.",price:65,image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80"},
+{id:"cheesecake",name:"Classic Cheesecake",category:"Desserts",description:"Creamy cheesecake with a biscuit base.",price:115,image:"https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=500&q=80"},
+{id:"brownie",name:"Chocolate Brownie",category:"Desserts",description:"Rich chocolate brownie, baked in-house.",price:95,image:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=500&q=80"},
+{id:"croissant",name:"Butter Croissant",category:"Bakery",description:"Flaky, buttery and freshly baked.",price:70,image:"https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=500&q=80"},
+{id:"pancakes",name:"Pancake Stack",category:"Breakfast",description:"Fluffy pancakes with maple-style syrup.",price:145,image:"https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=500&q=80"}];
+let menu=[...demoMenu],cart={},category="All",reservationRecords=[],selectedReservationTable="",demoOtp=null,loggedInUser=null;
 try{loggedInUser=JSON.parse(localStorage.getItem("cafeDemoCustomer")||"null")}catch{}
-const qrTable=new URLSearchParams(location.search).get("table");
-const money=n=>`${Number(n||0).toLocaleString()} EGP`;
-const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const categories=["All","Coffee","Cold Drinks","Food","Sides","Desserts","Bakery","Breakfast"];
-function renderCategories(){
- $("categories").innerHTML=categories.map(c=>`<button class="category ${selectedCategory===c?"active":""}" data-category="${c}">${c}</button>`).join("");
-}
-function renderMenu(){
- const items=menu.filter(x=>x.available!==false).filter(x=>selectedCategory==="All"||String(x.category||"").toLowerCase()===selectedCategory.toLowerCase());
- $("menuStatus").textContent=`${items.length} items`;
- $("menuList").innerHTML=items.length?items.map(item=>`<article class="menu-item">
-  <img src="${escapeHTML(item.image||item.imageUrl||"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500&q=80")}" alt="${escapeHTML(item.name)}" loading="lazy">
-  <div><div class="item-name">${escapeHTML(item.name||item.title||"Menu item")}</div><div class="item-desc">${escapeHTML(item.description||"Freshly prepared at CAFÉ.")}</div><div class="item-price">${money(item.price)}</div></div>
-  <button class="add-btn" data-add="${escapeHTML(item.id)}">Add +</button></article>`).join(""):'<div class="empty">No items in this category yet.</div>';
-}
-function renderCart(){
- const entries=Object.values(cart), count=entries.reduce((s,x)=>s+x.qty,0), total=entries.reduce((s,x)=>s+x.qty*Number(x.price),0);
- $("cartCount").textContent=count;$("floatCount").textContent=count;$("cartTotal").textContent=money(total);
- $("cartItems").innerHTML=entries.length?entries.map(x=>`<div class="cart-line"><div><strong>${escapeHTML(x.name)}</strong><div class="muted">${money(x.price)} each</div><div class="qty"><button data-qty="${escapeHTML(x.id)}" data-change="-1">−</button><span>${x.qty}</span><button data-qty="${escapeHTML(x.id)}" data-change="1">+</button></div></div><strong>${money(x.qty*x.price)}</strong></div>`).join(""):'<div class="empty">Your basket is empty. Add something delicious from the menu.</div>';
-}
-function openCart(){$("cartBackdrop").classList.add("open");renderCart()}
-function closeCart(){$("cartBackdrop").classList.remove("open")}
-$("categories").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;selectedCategory=b.dataset.category;renderCategories();renderMenu()});
-$("menuList").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const item=menu.find(x=>x.id===b.dataset.add);if(!item)return;cart[item.id]?cart[item.id].qty++:cart[item.id]={id:item.id,name:item.name||item.title,price:Number(item.price||0),qty:1};renderCart();b.textContent="Added ✓";setTimeout(()=>b.textContent="Add +",900)});
-$("cartItems").addEventListener("click",e=>{const b=e.target.closest("[data-qty]");if(!b)return;const id=b.dataset.qty;cart[id].qty+=Number(b.dataset.change);if(cart[id].qty<=0)delete cart[id];renderCart()});
-["headerCart","floatingCart","openCartFromForm"].forEach(id=>$(id).addEventListener("click",openCart));
-$("closeCart").addEventListener("click",closeCart);
-$("cartBackdrop").addEventListener("click",e=>{if(e.target===$("cartBackdrop"))closeCart()});
-$("year").textContent=new Date().getFullYear();
-const moreButton=$("moreButton"),moreMenu=$("moreMenu");
-moreButton.addEventListener("click",()=>{const open=moreMenu.classList.toggle("open");moreButton.setAttribute("aria-expanded",String(open));});
-document.addEventListener("click",e=>{if(!e.target.closest(".more-wrap")){moreMenu.classList.remove("open");moreButton.setAttribute("aria-expanded","false");}});
-$("reserveDate").min=new Date().toISOString().slice(0,10);
-function setMessage(id,text,type="error"){$(id).textContent=text;$(id).className=`message ${type}`}
-function updateCustomerUI(){if(loggedInUser){$("loginOpen").textContent="Logged in ✓";$("loginOpen").classList.remove("light");$("orderPhone").value=loggedInUser.phone;$("loginPhone").value=loggedInUser.phone}else{$("loginOpen").textContent="Log in";$("loginOpen").classList.add("light")}}
-function phoneDocId(phone){return String(phone).replace(/\D/g,"")}
-let reservationRecords=[], selectedReservationTable="";
-function renderReservationTables(){
-  const date=$("reserveDate").value, time=$("reserveTime").value, grid=$("reservationTableGrid");
-  if(!date||!time){grid.innerHTML=Array.from({length:12},(_,i)=>`<button type="button" class="cafe-table available" data-res-table="${i+1}"><strong>Table ${i+1}</strong><small>AVAILABLE</small></button>`).join("");$("tableAvailabilityNote").textContent="Choose a date and time to check which tables are reserved.";}
-  const reserved=new Set(reservationRecords.filter(r=>r.date===date&&r.time===time&&String(r.status||"new").toLowerCase()!=="cancelled").map(r=>String(r.tableNumber||"")));
-  if(date&&time){grid.innerHTML=Array.from({length:12},(_,i)=>{const n=String(i+1),busy=reserved.has(n),chosen=selectedReservationTable===n;return `<button type="button" class="cafe-table ${busy?"reserved":chosen?"selected":"available"}" data-res-table="${n}" ${busy?"disabled":""}><strong>Table ${n}</strong><small>${busy?"RESERVED":chosen?"YOUR TABLE":"AVAILABLE"}</small></button>`}).join("");$("tableAvailabilityNote").textContent=`${reserved.size} of 12 tables reserved for ${date} at ${time}. Green tables are unavailable.`;}
-  if(selectedReservationTable&&reserved.has(selectedReservationTable)){selectedReservationTable="";$("reservationTableNumber").value="";$("selectedTableLabel").textContent="That table has just been reserved. Choose another.";$("selectedTableLabel").classList.remove("chosen");}
-}
-$("reservationTableGrid").addEventListener("click",e=>{const b=e.target.closest("[data-res-table]");if(!b||b.disabled)return;selectedReservationTable=b.dataset.resTable;$("reservationTableNumber").value=selectedReservationTable;$("selectedTableLabel").textContent=`Table ${selectedReservationTable} selected`;$("selectedTableLabel").classList.add("chosen");renderReservationTables();});
-$("reserveDate").addEventListener("change",()=>{selectedReservationTable="";$("reservationTableNumber").value="";$("selectedTableLabel").textContent="Choose an available table";$("selectedTableLabel").classList.remove("chosen");renderReservationTables();});
-$("reserveTime").addEventListener("change",()=>{selectedReservationTable="";$("reservationTableNumber").value="";$("selectedTableLabel").textContent="Choose an available table";$("selectedTableLabel").classList.remove("chosen");renderReservationTables();});
-function openLogin(){$("loginBackdrop").classList.add("open");$("loginMessage").textContent=""}
-function closeLogin(){$("loginBackdrop").classList.remove("open")}
-$("loginOpen").addEventListener("click",()=>{moreMenu.classList.remove("open");openLogin()});
-$("logoutButton").addEventListener("click",()=>{
-  loggedInUser=null;localStorage.removeItem("cafeDemoCustomer");
-  $("orderPhone").value="";$("loginPhone").value="";
-  $("loginOpen").textContent="Log in";$("loginOpen").classList.add("light");
-  $("myOrders").style.display="none";
-  setMessage("orderMessage","You have been logged out on this device.","success");
-  window.scrollTo({top:0,behavior:"smooth"});
+const cats=["All","Coffee","Cold Drinks","Food","Sides","Desserts","Bakery","Breakfast"],qrTable=new URLSearchParams(location.search).get("table");
+function message(id,t,type="error"){$(id).textContent=t;$(id).className="message "+type}
+function renderCategories(){$("categories").innerHTML=cats.map(c=>`<button class="category ${c===category?"active":""}" data-cat="${c}">${c}</button>`).join("")}
+function renderMenu(){let items=menu.filter(x=>x.available!==false&&(category==="All"||String(x.category||"").toLowerCase()===category.toLowerCase()));$("menuStatus").textContent=items.length+" items";$("menuList").innerHTML=items.length?items.map(x=>`<article class="menu-item"><img src="${esc(x.image||x.imageUrl||"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500&q=80")}" alt="${esc(x.name)}" loading="lazy"><div><div class="item-name">${esc(x.name||x.title)}</div><div class="item-desc">${esc(x.description||"Freshly prepared at CAFÉ.")}</div><div class="item-price">${money(x.price)}</div></div><button class="add-btn" data-add="${esc(x.id)}">Add +</button></article>`).join(""):'<div class="empty">No items in this category yet.</div>'}
+function renderCart(){let a=Object.values(cart),count=a.reduce((s,x)=>s+x.qty,0),total=a.reduce((s,x)=>s+x.qty*x.price,0);$("floatCount").textContent=count;$("cartTotal").textContent=money(total);$("cartItems").innerHTML=a.length?a.map(x=>`<div class="cart-line"><div><strong>${esc(x.name)}</strong><div>${money(x.price)} each</div><div class="qty"><button data-qty="${esc(x.id)}" data-d="-1">−</button>${x.qty}<button data-qty="${esc(x.id)}" data-d="1">+</button></div></div><strong>${money(x.qty*x.price)}</strong></div>`).join(""):'<div class="empty">Your basket is empty. Add something from the menu.</div>'}
+function openCart(){$("cartBackdrop").classList.add("open");renderCart()}function closeCart(){$("cartBackdrop").classList.remove("open")}
+$("categories").addEventListener("click",e=>{let b=e.target.closest("[data-cat]");if(b){category=b.dataset.cat;renderCategories();renderMenu()}});
+$("menuList").addEventListener("click",e=>{let b=e.target.closest("[data-add]");if(!b)return;let x=menu.find(i=>String(i.id)===b.dataset.add);if(!x)return;cart[x.id]?cart[x.id].qty++:cart[x.id]={id:x.id,name:x.name||x.title,price:Number(x.price||0),qty:1};renderCart();b.textContent="Added ✓";setTimeout(()=>b.textContent="Add +",800)});
+$("cartItems").addEventListener("click",e=>{let b=e.target.closest("[data-qty]");if(!b)return;let x=cart[b.dataset.qty];if(!x)return;x.qty+=Number(b.dataset.d);if(x.qty<1)delete cart[b.dataset.qty];renderCart()});
+["floatingCart","openCartFromForm"].forEach(id=>$(id).addEventListener("click",openCart));$("closeCart").addEventListener("click",closeCart);$("cartBackdrop").addEventListener("click",e=>{if(e.target===$("cartBackdrop"))closeCart()});
+$("year").textContent=new Date().getFullYear();$("reserveDate").min=new Date().toLocaleDateString("en-CA");
+function updateCustomer(){if(loggedInUser){$("loginOpen").textContent="Logged in ✓";$("orderPhone").value=loggedInUser.phone;$("loginPhone").value=loggedInUser.phone}else{$("loginOpen").textContent="Log in";$("orderPhone").value=""}}
+function requireLogin(){if(loggedInUser)return true;openLogin();message("loginMessage","Please log in before continuing.");return false}
+function openLogin(){$("loginBackdrop").classList.add("open")}function closeLogin(){$("loginBackdrop").classList.remove("open")}
+$("loginOpen").addEventListener("click",openLogin);$("loginClose").addEventListener("click",closeLogin);$("loginBackdrop").addEventListener("click",e=>{if(e.target===$("loginBackdrop"))closeLogin()});
+$("sendDemoCode").addEventListener("click",()=>{let p=$("loginPhone").value.trim();if(p.replace(/\D/g,"").length<8){message("loginMessage","Enter a valid phone number.");return}demoOtp=String(Math.floor(100000+Math.random()*900000));$("demoCodeBox").textContent="DEMO OTP: "+demoOtp;$("demoCodeBox").style.display="block";$("otpEntry").style.display="block";message("loginMessage","Your demo code is ready. Enter it above.","success")});
+$("verifyDemoCode").addEventListener("click",async()=>{if(!demoOtp||$("otpInput").value.trim()!==demoOtp){message("loginMessage","That code doesn't match.");return}let user=await authReady;if(!user){message("loginMessage","Firebase sign-in failed. Refresh and try again.");return}loggedInUser={phone:$("loginPhone").value.trim(),uid:user.uid};localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));updateCustomer();message("loginMessage","You're logged in on this device.","success");demoOtp=null;setTimeout(closeLogin,700)});
+$("logoutButton").addEventListener("click",()=>{loggedInUser=null;localStorage.removeItem("cafeDemoCustomer");updateCustomer();$("myOrders").style.display="none";message("orderMessage","You have been logged out on this device.","success");window.scrollTo({top:0,behavior:"smooth"})});
+function renderTables(){let date=$("reserveDate").value,time=$("reserveTime").value;if(!date||!time){$("reservationTableGrid").innerHTML=Array.from({length:12},(_,i)=>`<button type="button" class="cafe-table" data-table="${i+1}"><strong>Table ${i+1}</strong><small>AVAILABLE</small></button>`).join("");$("tableAvailabilityNote").textContent="Choose a date and time to check availability.";return}
+let busy=new Set(reservationRecords.filter(r=>r.date===date&&r.time===time&&String(r.status||"new").toLowerCase()!=="cancelled").map(r=>String(r.tableNumber)));
+$("reservationTableGrid").innerHTML=Array.from({length:12},(_,i)=>{let n=String(i+1),reserved=busy.has(n),selected=selectedReservationTable===n;return `<button type="button" class="cafe-table ${reserved?"reserved":selected?"selected":""}" data-table="${n}" ${reserved?"disabled":""}><strong>Table ${n}</strong><small>${reserved?"RESERVED":selected?"YOUR TABLE":"AVAILABLE"}</small></button>`}).join("");
+$("tableAvailabilityNote").textContent=`${busy.size} of 12 tables reserved for ${date} at ${time}. Green tables are unavailable.`;
+if(selectedReservationTable&&busy.has(selectedReservationTable)){selectedReservationTable="";$("reservationTableNumber").value="";$("selectedTableLabel").textContent="That table was just reserved. Choose another."; $("selectedTableLabel").classList.remove("chosen")}}
+function clearSelected(){selectedReservationTable="";$("reservationTableNumber").value="";$("selectedTableLabel").textContent="Choose an available table";$("selectedTableLabel").classList.remove("chosen");renderTables()}
+$("reservationTableGrid").addEventListener("click",e=>{let b=e.target.closest("[data-table]");if(!b||b.disabled)return;selectedReservationTable=b.dataset.table;$("reservationTableNumber").value=selectedReservationTable;$("selectedTableLabel").textContent="Table "+selectedReservationTable+" selected";$("selectedTableLabel").classList.add("chosen");renderTables()});
+$("reserveDate").addEventListener("change",clearSelected);$("reserveTime").addEventListener("change",clearSelected);
+$("reservationForm").addEventListener("submit",async e=>{e.preventDefault();if(!requireLogin())return;if(!selectedReservationTable){message("reservationMessage","Please choose an available table from the floor plan.");return}
+const btn=e.currentTarget.querySelector('button[type="submit"]'),form=e.currentTarget,data=Object.fromEntries(new FormData(form).entries()),table=selectedReservationTable;
+btn.disabled=true;btn.textContent="Sending…";message("reservationMessage","");
+try{
+ const user=await authReady;if(!user)throw new Error("Firebase customer sign-in failed. Refresh and try again.");
+ const availabilityId=`${data.date}_${data.time.replace(/:/g,"-")}_${table}`,availabilityRef=doc(db,"tableAvailability",availabilityId),reservationRef=doc(collection(db,"reservations"));
+ await runTransaction(db,async tx=>{const existing=await tx.get(availabilityRef);if(existing.exists())throw new Error("That table and time have already been reserved. Please choose another table or time.");tx.set(reservationRef,{customerName:data.customerName.trim(),phone:data.phone.trim(),guests:Number(data.guests),date:data.date,time:data.time,tableNumber:table,status:"new",createdAt:serverTimestamp()});tx.set(availabilityRef,{date:data.date,time:data.time,tableNumber:table,status:"reserved",reservationId:reservationRef.id,createdAt:serverTimestamp()})});
+ form.reset();clearSelected();message("reservationMessage","Your reservation request has been sent. We'll confirm it soon.","success");
+}catch(err){console.error("RESERVATION ERROR:",err);message("reservationMessage",`Couldn't send reservation: ${err.code?err.code+" — ":""}${err.message||String(err)}`)}
+finally{btn.disabled=false;btn.textContent="Request reservation →"}
 });
-$("loginClose").addEventListener("click",closeLogin);
-$("loginBackdrop").addEventListener("click",e=>{if(e.target===$("loginBackdrop"))closeLogin()});
-$("sendDemoCode").addEventListener("click",()=>{
- const phone=$("loginPhone").value.trim();
- if(phone.replace(/\D/g,"").length<8){setMessage("loginMessage","Enter a valid phone number first.");return}
- demoOtp=String(Math.floor(100000+Math.random()*900000));
- $("demoCodeBox").textContent=`DEMO OTP: ${demoOtp}`;$("demoCodeBox").style.display="block";
- $("otpEntry").style.display="block";$("otpInput").value="";
- setMessage("loginMessage","Your demo code is ready. Enter the code shown above.","success");
-});
-$("verifyDemoCode").addEventListener("click",async()=>{
- if(!demoOtp||$("otpInput").value.trim()!==demoOtp){setMessage("loginMessage","That code doesn't match. Try again.");return}
- loggedInUser={phone:$("loginPhone").value.trim()};
- localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));
- const user=await authReady;
- if(!user){setMessage("loginMessage","Secure sign-in couldn't start. Please refresh and try again.");return;}
- loggedInUser={phone:$("loginPhone").value.trim(),uid:user.uid};
- localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));
- updateCustomerUI();setMessage("loginMessage","You're logged in on this device.","success");demoOtp=null;
- setTimeout(closeLogin,700);
-});
-function requireDemoLogin(){if(loggedInUser)return true;openLogin();setMessage("loginMessage","Please log in before continuing.");return false}
-
-$("reservationForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!requireDemoLogin())return;const form=new FormData(e.currentTarget), data=Object.fromEntries(form.entries());
- if(!selectedReservationTable){setMessage("reservationMessage","Please choose an available table from the floor plan.");return;}
- data.tableNumber=selectedReservationTable;
- const btn=e.currentTarget.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Sending…";setMessage("reservationMessage","");
- try{
-  const batch=writeBatch(db);
-  const reservationRef=doc(collection(db,"reservations"));
-  const availabilityId=`${data.date}_${data.time.replace(/:/g,"-")}_${selectedReservationTable}`;
-  const availabilityRef=doc(db,"tableAvailability",availabilityId);
-  batch.set(reservationRef,{...data,guests:Number(data.guests),status:"new",createdAt:serverTimestamp()});
-  batch.set(availabilityRef,{date:data.date,time:data.time,tableNumber:selectedReservationTable,status:"reserved",reservationId:reservationRef.id,createdAt:serverTimestamp()});
-  await batch.commit();
-  e.currentTarget.reset();selectedReservationTable="";$("reservationTableNumber").value="";$("selectedTableLabel").textContent="Choose an available table";$("selectedTableLabel").classList.remove("chosen");renderReservationTables();setMessage("reservationMessage","Your reservation request has been sent. We'll confirm it soon.","success")
- }
- catch(err){setMessage("reservationMessage",`Couldn't send reservation: ${err.message}`)}
- finally{btn.disabled=false;btn.textContent="Request reservation"}
-});
-
-$("submitOrder").addEventListener("click",async()=>{
- if(!requireDemoLogin())return;
- const entries=Object.values(cart);if(!entries.length){setMessage("cartMessage","Your basket is empty.");return}
- const customerName=$("orderName").value.trim(),tableNumber=$("tableSelect").value;
- if(!customerName||!tableNumber){closeCart();$("orderName").focus();setMessage("orderMessage","Please enter your name and choose a table.");return}
- const btn=$("submitOrder");btn.disabled=true;btn.textContent="Sending order…";setMessage("cartMessage","");
- const total=entries.reduce((s,x)=>s+x.qty*Number(x.price),0);
- try{
-  const user=await authReady;
-  if(!user)throw new Error("Secure sign-in is unavailable. Refresh and try again.");
-  loggedInUser={...loggedInUser,uid:user.uid};
-  localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));
-  await addDoc(collection(db,"orders"),{customerName,phone:loggedInUser.phone,customerUid:user.uid,tableNumber,notes:$("orderNotes").value.trim(),items:entries.map(({id,name,price,qty})=>({id,name,price,quantity:qty})),total,status:"new",createdAt:serverTimestamp()});
-  cart={};renderCart();closeCart();$("orderForm").reset();setMessage("orderMessage","Order sent! Your waiter will bring it to your table.","success");
- }catch(err){setMessage("cartMessage",`Couldn't place order: ${err.message}`)}
- finally{btn.disabled=false;btn.textContent="Place order"}
-});
-
-async function loadMyOrders(){
-  // Reveal the section and move the page to it so customers can see it immediately.
-  const ordersSection=$("myOrders");
-  ordersSection.style.display="block";
-  ordersSection.scrollIntoView({behavior:"smooth",block:"start"});
-  $("myOrdersList").innerHTML='<div class="empty">Checking your sign-in…</div>';
-  try{
-    if(!loggedInUser || !loggedInUser.phone){
-      $("myOrdersList").innerHTML='<div class="empty">Please log in with your phone number to see your orders.</div>';
-      openLogin();
-      return;
-    }
-    const user=await authReady;
-    if(!user) throw new Error("Customer sign-in failed. Enable Anonymous sign-in in Firebase Authentication, then refresh this page.");
-    // Keep the current Firebase anonymous identity attached to this browser's demo login.
-    loggedInUser={...loggedInUser,uid:user.uid};
-    localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));
-    $("myOrdersList").innerHTML='<div class="empty">Loading your orders…</div>';
-    const ordersQuery=query(collection(db,"orders"),where("customerUid","==",user.uid));
-    const snap=await getDocs(ordersQuery);
-    const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
-      const at=a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
-      const bt=b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
-      return bt-at;
-    });
-    $("myOrdersList").innerHTML=rows.length?rows.map(o=>`<div class="cart-line"><div><strong>Order #${escapeHTML(o.id.slice(0,6))}</strong><div class="muted">Table ${escapeHTML(o.tableNumber||"—")}</div><div class="muted">${(o.items||[]).map(i=>`${escapeHTML(i.name)} × ${Number(i.quantity||1)}`).join(", ")}</div></div><div><strong>${money(o.total)}</strong><div class="message">${escapeHTML(o.status||"new")}</div></div></div>`).join(""):'<div class="empty">No orders found on this device yet. Orders placed before customer sign-in was updated may not appear here.</div>';
-  }catch(err){
-    console.error("My Orders failed:",err);
-    $("myOrdersList").innerHTML=`<div class="empty">Could not load orders: ${escapeHTML(err.message)}<br><br>Check that Anonymous sign-in is enabled and that the published Firestore rules allow customers to read orders matching their customerUid.</div>`;
-  }
-}
-$("myOrdersOpen").addEventListener("click",(event)=>{
-  event.preventDefault();
-  moreMenu.classList.remove("open");
-  loadMyOrders();
-});
-$("refreshMyOrders").addEventListener("click",loadMyOrders);
-function fillTables(list){
- tables=list;
- const select=$("tableSelect"),current=select.value;
- const available=list.filter(t=>t.available!==false&&String(t.status||"available").toLowerCase()!=="occupied");
- if(available.length){select.innerHTML='<option value="">Choose a table</option>'+available.map(t=>{const n=t.number??t.tableNumber??t.id;return `<option value="${escapeHTML(n)}">Table ${escapeHTML(n)}</option>`}).join("");}
- else{select.innerHTML='<option value="">Choose a table</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">Table ${i+1}</option>`).join("")}
- if(qrTable&&[...select.options].some(o=>o.value===qrTable)){select.value=qrTable;select.disabled=true}else if(current&&[...select.options].some(o=>o.value===current))select.value=current;
-}
-renderCategories();renderMenu();renderCart();fillTables([]);updateCustomerUI();renderReservationTables();
-onSnapshot(collection(db,"tableAvailability"),snap=>{reservationRecords=snap.docs.map(d=>({id:d.id,...d.data()}));renderReservationTables();},err=>{console.warn("Reservation availability unavailable",err);$("tableAvailabilityNote").textContent="Live availability could not load. Please try again shortly."});
-if(qrTable){$("tableSelect").value=qrTable;$("tableSelect").disabled=true;}
-onSnapshot(collection(db,"menu"),snap=>{
- if(!snap.empty){menu=snap.docs.map(d=>({id:d.id,...d.data()}));renderMenu();$("menuStatus").textContent=`${menu.length} items · live menu`}
-},err=>{console.warn("Menu sync unavailable; showing sample menu.",err);$("menuStatus").textContent="Sample menu"});
-onSnapshot(collection(db,"tables"),snap=>{
- if(!snap.empty)fillTables(snap.docs.map(d=>({id:d.id,...d.data()})));
-},err=>console.warn("Table sync unavailable; using numbered demo tables.",err));
+$("submitOrder").addEventListener("click",async()=>{if(!requireLogin())return;let entries=Object.values(cart);if(!entries.length){message("cartMessage","Your basket is empty.");return}let name=$("orderName").value.trim(),table=$("tableSelect").value;if(!name||!table){closeCart();$("orderName").focus();message("orderMessage","Please enter your name and choose a table.");return}let btn=$("submitOrder");btn.disabled=true;btn.textContent="Sending order…";try{let user=await authReady;if(!user)throw new Error("Firebase sign-in unavailable.");loggedInUser={...loggedInUser,uid:user.uid};localStorage.setItem("cafeDemoCustomer",JSON.stringify(loggedInUser));let total=entries.reduce((s,x)=>s+x.qty*x.price,0);await addDoc(collection(db,"orders"),{customerName:name,phone:loggedInUser.phone,customerUid:user.uid,tableNumber:table,notes:$("orderNotes").value.trim(),items:entries.map(({id,name,price,qty})=>({id,name,price,quantity:qty})),total,status:"new",createdAt:serverTimestamp()});cart={};renderCart();closeCart();$("orderForm").reset();$("orderPhone").value=loggedInUser.phone;message("orderMessage","Order sent! Your waiter will bring it to your table.","success")}catch(err){console.error("ORDER ERROR:",err);message("cartMessage","Couldn't place order: "+(err.message||String(err)))}finally{btn.disabled=false;btn.textContent="Place order"}});
+async function loadMyOrders(){let sec=$("myOrders");sec.style.display="block";sec.scrollIntoView({behavior:"smooth"});if(!loggedInUser?.phone){$("myOrdersList").innerHTML='<div class="empty">Please log in to see your orders.</div>';openLogin();return}try{let user=await authReady;if(!user)throw new Error("Customer sign-in failed.");let q=query(collection(db,"orders"),where("customerUid","==",user.uid)),snap=await getDocs(q),rows=snap.docs.map(d=>({id:d.id,...d.data()}));rows.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));$("myOrdersList").innerHTML=rows.length?rows.map(o=>`<div class="cart-line"><div><strong>Order #${esc(o.id.slice(0,6))}</strong><div>Table ${esc(o.tableNumber)}</div><div>${(o.items||[]).map(i=>`${esc(i.name)} × ${Number(i.quantity||1)}`).join(", ")}</div></div><div><strong>${money(o.total)}</strong><div>${esc(o.status||"new")}</div></div></div>`).join(""):'<div class="empty">No orders found on this device yet.</div>'}catch(err){console.error(err);$("myOrdersList").textContent="Could not load orders: "+err.message}}
+$("myOrdersOpen").addEventListener("click",loadMyOrders);$("refreshMyOrders").addEventListener("click",loadMyOrders);
+function fillTables(list){let sel=$("tableSelect"),old=sel.value,available=list.filter(t=>t.available!==false&&String(t.status||"available").toLowerCase()!=="occupied");let opts=available.length?available.map(t=>String(t.number??t.tableNumber??t.id)):Array.from({length:12},(_,i)=>String(i+1));sel.innerHTML='<option value="">Choose a table</option>'+opts.map(n=>`<option value="${esc(n)}">Table ${esc(n)}</option>`).join("");if(qrTable&&opts.includes(qrTable)){sel.value=qrTable;sel.disabled=true}else if(opts.includes(old))sel.value=old}
+renderCategories();renderMenu();renderCart();fillTables([]);updateCustomer();renderTables();
+onSnapshot(collection(db,"tableAvailability"),s=>{reservationRecords=s.docs.map(d=>({id:d.id,...d.data()}));renderTables()},err=>{console.warn("Availability listener:",err);$("tableAvailabilityNote").textContent="Live availability could not load. Please refresh."});
+onSnapshot(collection(db,"menu"),s=>{if(!s.empty){menu=s.docs.map(d=>({id:d.id,...d.data()}));renderMenu();$("menuStatus").textContent=menu.length+" items · live menu"}},err=>console.warn("Menu listener:",err));
+onSnapshot(collection(db,"tables"),s=>{if(!s.empty)fillTables(s.docs.map(d=>({id:d.id,...d.data()})))},err=>console.warn("Tables listener:",err));
+if(qrTable){$("tableSelect").value=qrTable;$("tableSelect").disabled=true}
 </script>
 </body>
 </html>
