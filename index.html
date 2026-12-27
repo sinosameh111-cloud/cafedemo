@@ -28,8 +28,7 @@ footer{padding:38px clamp(20px,7vw,110px);background:#211913;color:#c9bcae;displ
 
 /* Live customer notifications */
 .customer-alert{position:fixed;right:22px;top:100px;z-index:120;width:min(390px,calc(100vw - 28px));padding:19px 20px 18px 18px;border:1px solid #e5d3bd;border-radius:19px;background:rgba(255,250,244,.97);box-shadow:0 22px 65px #24170d35;display:flex;gap:14px;align-items:flex-start;transform:translateY(-16px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;backdrop-filter:blur(18px)}
-.customer-alert.show{opacity:1;transform:translateY(0);pointer-events:auto}.customer-alert-icon{width:45px;height:45px;flex:0 0 45px;border-radius:14px;background:#efe1d0;color:#805b39;display:grid;place-items:center;font-size:22px}.customer-alert-copy{min-width:0;flex:1}.customer-alert-copy strong{display:block;font:600 19px Georgia,serif;color:#302219;margin:1px 0 5px}.customer-alert-copy p{margin:0;color:#796b5c;font-size:12px;line-height:1.55}.customer-alert-close{border:0;background:transparent;color:#8a7969;font-size:22px;padding:0 2px;line-height:1}.sound-toggle{position:fixed;right:20px;bottom:20px;z-index:45;border:1px solid #d9c5ad;border-radius:30px;background:#fffaf4;color:#6d4c2f;padding:11px 15px;font-size:11px;font-weight:800;box-shadow:0 9px 28px #24170d1c}.sound-toggle.enabled{background:#2b211b;color:white;border-color:#2b211b}
-@media(max-width:600px){.customer-alert{right:14px;top:91px}.sound-toggle{right:14px;bottom:14px}}
+.customer-alert.show{opacity:1;transform:translateY(0);pointer-events:auto}.customer-alert-icon{width:45px;height:45px;flex:0 0 45px;border-radius:14px;background:#efe1d0;color:#805b39;display:grid;place-items:center;font-size:22px}.customer-alert-copy{min-width:0;flex:1}.customer-alert-copy strong{display:block;font:600 19px Georgia,serif;color:#302219;margin:1px 0 5px}.customer-alert-copy p{margin:0;color:#796b5c;font-size:12px;line-height:1.55}.customer-alert-close{border:0;background:transparent;color:#8a7969;font-size:22px;padding:0 2px;line-height:1}@media(max-width:600px){.customer-alert{right:14px;top:91px}}
 
 </style>
 </head>
@@ -69,7 +68,6 @@ footer{padding:38px clamp(20px,7vw,110px);background:#211913;color:#c9bcae;displ
   <div class="customer-alert-copy"><strong id="customerAlertTitle">Update from CAFÉ</strong><p id="customerAlertText">Your update will appear here.</p></div>
   <button class="customer-alert-close" id="customerAlertClose" aria-label="Dismiss notification">×</button>
 </div>
-<button class="sound-toggle" id="customerSoundToggle" type="button">♫ Enable sound</button>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -104,16 +102,24 @@ function playCustomerBell(){
     });
   }catch(err){console.warn("Customer notification sound:",err)}
 }
-$("customerSoundToggle").addEventListener("click",async()=>{
+// Browsers block audio until the visitor interacts with the page.
+// Enable notifications automatically on the first tap/click or key press; no sound button is shown.
+async function enableCustomerSound(){
+  if(customerSoundEnabled)return;
   try{
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
-    if(!AudioCtx){$("customerSoundToggle").textContent="Sound unavailable";return}
+    if(!AudioCtx)return;
     customerAudio=customerAudio||new AudioCtx();
-    await customerAudio.resume();customerSoundEnabled=true;
-    $("customerSoundToggle").textContent="♫ Sound enabled";$("customerSoundToggle").classList.add("enabled");
-    playCustomerBell();
-  }catch(err){console.warn(err);$("customerSoundToggle").textContent="Tap to enable sound"}
-});
+    await customerAudio.resume();
+    customerSoundEnabled=customerAudio.state==="running";
+    if(customerSoundEnabled){
+      window.removeEventListener("pointerdown",enableCustomerSound,true);
+      window.removeEventListener("keydown",enableCustomerSound,true);
+    }
+  }catch(err){console.warn("Customer sound could not be enabled yet:",err)}
+}
+window.addEventListener("pointerdown",enableCustomerSound,true);
+window.addEventListener("keydown",enableCustomerSound,true);
 $("customerAlertClose").addEventListener("click",()=>$("customerAlert").classList.remove("show"));
 async function startCustomerLiveAlerts(){
   const user=await authReady;if(!user)return;
