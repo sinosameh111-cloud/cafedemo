@@ -25,6 +25,12 @@ footer{padding:38px clamp(20px,7vw,110px);background:#211913;color:#c9bcae;displ
 .main-nav{gap:clamp(12px,2vw,26px)}.main-nav>a{font-size:12px;color:#66584d;text-decoration:none;font-weight:750}.more-wrap{position:relative}.more-button{width:43px;height:43px;border:1px solid #e5d8c9;border-radius:50%;background:#fffaf4;color:#392a1e;font-size:27px;line-height:1;box-shadow:0 5px 16px #39281912}.more-menu{display:none;position:absolute;right:0;top:54px;width:225px;padding:8px;background:#fffaf4;border:1px solid #e8ddd0;border-radius:17px;box-shadow:0 18px 45px #241b1628;z-index:40}.more-menu.open{display:grid}.more-menu button{border:0;background:transparent;text-align:left;padding:13px 14px;border-radius:10px;color:#4c3b2d;font-size:13px;font-weight:700}.more-menu button:hover{background:#f2e8dc}.page-back{display:inline-flex;margin-bottom:22px;color:#8b6747;text-decoration:none;font-size:12px;font-weight:800}.history-card{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}.history-card:last-child{border-bottom:0}.history-card strong{font-family:Georgia,serif;font-size:17px}.history-meta{color:var(--muted);font-size:12px;line-height:1.8;margin-top:5px}.status-pill{border-radius:30px;background:#f1e9df;color:#795a3e;padding:8px 12px;font-size:10px;font-weight:900;text-transform:uppercase;white-space:nowrap}
 @media(max-width:620px){.main-nav{gap:10px}.main-nav>a{font-size:11px}.more-button{width:39px;height:39px}.more-menu{right:-3px}}
 
+
+/* Live customer notifications */
+.customer-alert{position:fixed;right:22px;top:100px;z-index:120;width:min(390px,calc(100vw - 28px));padding:19px 20px 18px 18px;border:1px solid #e5d3bd;border-radius:19px;background:rgba(255,250,244,.97);box-shadow:0 22px 65px #24170d35;display:flex;gap:14px;align-items:flex-start;transform:translateY(-16px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;backdrop-filter:blur(18px)}
+.customer-alert.show{opacity:1;transform:translateY(0);pointer-events:auto}.customer-alert-icon{width:45px;height:45px;flex:0 0 45px;border-radius:14px;background:#efe1d0;color:#805b39;display:grid;place-items:center;font-size:22px}.customer-alert-copy{min-width:0;flex:1}.customer-alert-copy strong{display:block;font:600 19px Georgia,serif;color:#302219;margin:1px 0 5px}.customer-alert-copy p{margin:0;color:#796b5c;font-size:12px;line-height:1.55}.customer-alert-close{border:0;background:transparent;color:#8a7969;font-size:22px;padding:0 2px;line-height:1}.sound-toggle{position:fixed;right:20px;bottom:20px;z-index:45;border:1px solid #d9c5ad;border-radius:30px;background:#fffaf4;color:#6d4c2f;padding:11px 15px;font-size:11px;font-weight:800;box-shadow:0 9px 28px #24170d1c}.sound-toggle.enabled{background:#2b211b;color:white;border-color:#2b211b}
+@media(max-width:600px){.customer-alert{right:14px;top:91px}.sound-toggle{right:14px;bottom:14px}}
+
 </style>
 </head>
 <body>
@@ -57,6 +63,14 @@ footer{padding:38px clamp(20px,7vw,110px);background:#211913;color:#c9bcae;displ
 <div class="waiter-backdrop" id="waiterBackdrop" role="dialog" aria-modal="true" aria-labelledby="waiterModalTitle"><div class="waiter-card"><div class="cart-top"><div><div class="waiter-icon">♧</div><div class="panel-kicker">PERSONAL TABLE SERVICE</div><h2 id="waiterModalTitle">How can we help?</h2></div><button class="close" id="closeWaiterModal" aria-label="Close">×</button></div><p id="waiterModalDescription">Request assistance from our team. We’ll send someone over to your table.</p><div class="waiter-table-chip"><span id="waiterTableChip">No table selected</span><button type="button" id="waiterChooseTable">Change</button></div><button class="btn full" type="button" id="sendWaiterRequest">Request a waiter <span aria-hidden="true">→</span></button><div class="message" id="waiterModalMessage" aria-live="polite"></div></div></div>
 <div class="modal-backdrop" id="cartBackdrop"><aside class="cart-panel"><div class="cart-top"><h2>Your basket</h2><button class="close" id="closeCart">×</button></div><div id="cartItems"></div><div class="cart-total"><span>Total</span><span id="cartTotal">0 EGP</span></div><div class="cart-checkout-details"><div class="panel-kicker">DELIVERY TO YOUR TABLE</div><label for="cartOrderName">Your name</label><input id="cartOrderName" autocomplete="name" placeholder="Name for the order"><label for="cartChooseTable" style="margin-top:12px">Your table</label><button class="btn light full" type="button" id="cartChooseTable">Choose your table</button><div id="cartChosenTable" class="table-note">No table selected</div></div><button class="btn full" id="submitOrder">Place order</button><div class="message" id="cartMessage"></div></aside></div>
 <div class="table-picker-backdrop" id="paymentBackdrop"><div class="table-picker-card"><div class="cart-top"><h2>Demo payment</h2><button class="close" id="closePayment">×</button></div><p>This is a simulation only. Do not enter real payment details. Use a made-up card number.</p><div class="cart-total"><span>Amount</span><strong id="paymentAmount">0 EGP</strong></div><label for="fakeCardName">Cardholder name</label><input id="fakeCardName" autocomplete="off" placeholder="Demo customer"><label for="fakeCardNumber">Fake card number</label><input id="fakeCardNumber" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242"><label for="fakeCardExpiry">Expiry (fake)</label><input id="fakeCardExpiry" maxlength="5" placeholder="12/30"><div style="display:flex;align-items:center;gap:8px;margin:13px 0;font-size:12px;color:#796b5c"><input id="saveFakeCard" type="checkbox" checked style="width:auto"> Save this fake card for next time</div><div class="table-picker-actions"><button class="btn light" id="cancelPayment" type="button">Back</button><button class="btn" id="confirmFakePayment" type="button">Pay with demo card</button></div><div class="message" id="paymentMessage"></div></div></div>
+
+<div class="customer-alert" id="customerAlert" role="status" aria-live="assertive">
+  <div class="customer-alert-icon" id="customerAlertIcon">🔔</div>
+  <div class="customer-alert-copy"><strong id="customerAlertTitle">Update from CAFÉ</strong><p id="customerAlertText">Your update will appear here.</p></div>
+  <button class="customer-alert-close" id="customerAlertClose" aria-label="Dismiss notification">×</button>
+</div>
+<button class="sound-toggle" id="customerSoundToggle" type="button">♫ Enable sound</button>
+
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{getFirestore,collection,addDoc,onSnapshot,serverTimestamp,getDocs,query,where,doc,runTransaction}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
@@ -66,6 +80,75 @@ const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 let authUser=null;
 const authReady=new Promise(resolve=>{let unsub=onAuthStateChanged(auth,async user=>{if(user){authUser=user;unsub();resolve(user);return}try{const c=await signInAnonymously(auth);authUser=c.user;unsub();resolve(authUser)}catch(e){console.error("Firebase sign-in:",e);unsub();resolve(null)}})});
 const $=id=>document.getElementById(id),money=n=>`${Number(n||0).toLocaleString()} EGP`;
+// Customer-side live alerts: listen only to this browser's signed-in Firebase customer.
+let customerAudio=null,customerSoundEnabled=false,alertTimer=null;
+const previousWaiterStatuses=new Map(),previousOrderStatuses=new Map();
+function showCustomerAlert(title,detail,icon="🔔"){
+  $("customerAlertTitle").textContent=title;
+  $("customerAlertText").textContent=detail;
+  $("customerAlertIcon").textContent=icon;
+  $("customerAlert").classList.add("show");
+  clearTimeout(alertTimer);alertTimer=setTimeout(()=>$("customerAlert").classList.remove("show"),9000);
+  if(customerSoundEnabled)playCustomerBell();
+}
+function playCustomerBell(){
+  if(!customerSoundEnabled||!customerAudio)return;
+  try{
+    if(customerAudio.state==="suspended")customerAudio.resume();
+    const now=customerAudio.currentTime;
+    [0,0.24,0.48].forEach((offset,i)=>{
+      const osc=customerAudio.createOscillator(),gain=customerAudio.createGain();
+      osc.type="sine";osc.frequency.setValueAtTime(i===1?1046:880,now+offset);
+      gain.gain.setValueAtTime(0.0001,now+offset);gain.gain.exponentialRampToValueAtTime(0.16,now+offset+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.20);
+      osc.connect(gain);gain.connect(customerAudio.destination);osc.start(now+offset);osc.stop(now+offset+0.22);
+    });
+  }catch(err){console.warn("Customer notification sound:",err)}
+}
+$("customerSoundToggle").addEventListener("click",async()=>{
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx){$("customerSoundToggle").textContent="Sound unavailable";return}
+    customerAudio=customerAudio||new AudioCtx();
+    await customerAudio.resume();customerSoundEnabled=true;
+    $("customerSoundToggle").textContent="♫ Sound enabled";$("customerSoundToggle").classList.add("enabled");
+    playCustomerBell();
+  }catch(err){console.warn(err);$("customerSoundToggle").textContent="Tap to enable sound"}
+});
+$("customerAlertClose").addEventListener("click",()=>$("customerAlert").classList.remove("show"));
+async function startCustomerLiveAlerts(){
+  const user=await authReady;if(!user)return;
+  const waiterQuery=query(collection(db,"waiterCalls"),where("customerUid","==",user.uid));
+  let waiterFirst=true;
+  onSnapshot(waiterQuery,snap=>{
+    const current=new Map();
+    snap.docs.forEach(d=>{
+      const data=d.data(),status=String(data.status||"new").toLowerCase();current.set(d.id,status);
+      const previous=previousWaiterStatuses.get(d.id);
+      if(!waiterFirst&&previous&&previous!==status){
+        const table=data.tableNumber?` at Table ${data.tableNumber}`:"";
+        if(status==="on_the_way")showCustomerAlert("Your waiter is on the way!",`A team member is coming to your table${table}.`,"🔔");
+        else if(status==="busy_one_minute")showCustomerAlert("We'll be with you shortly",`Our team is helping another customer and will be with you soon${table}.`,"☕");
+        else if(status==="completed")showCustomerAlert("Waiter request completed",`Your waiter request${table} has been marked completed.`,"✓");
+      }
+    });
+    previousWaiterStatuses.clear();current.forEach((v,k)=>previousWaiterStatuses.set(k,v));waiterFirst=false;
+  },err=>console.warn("Waiter notification listener:",err));
+  const ordersQuery=query(collection(db,"orders"),where("customerUid","==",user.uid));
+  let ordersFirst=true;
+  onSnapshot(ordersQuery,snap=>{
+    const current=new Map();
+    snap.docs.forEach(d=>{
+      const data=d.data(),status=String(data.status||"new").toLowerCase();current.set(d.id,status);
+      const previous=previousOrderStatuses.get(d.id);
+      if(!ordersFirst&&previous!==status&&status==="ready"){
+        const names=(data.items||[]).map(i=>i.name).filter(Boolean).slice(0,3).join(", ");
+        showCustomerAlert("Your order is ready!",`${names?names+" — ":""}Your order for Table ${data.tableNumber||"—"} is ready. Please enjoy!`,"☕");
+      }
+    });
+    previousOrderStatuses.clear();current.forEach((v,k)=>previousOrderStatuses.set(k,v));ordersFirst=false;
+  },err=>console.warn("Order notification listener:",err));
+}
+startCustomerLiveAlerts();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const demoMenu=[
 {id:"espresso",name:"Espresso",category:"Coffee",description:"A rich, short shot of freshly brewed coffee.",price:65,image:"https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?auto=format&fit=crop&w=500&q=80"},
