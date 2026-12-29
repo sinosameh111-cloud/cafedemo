@@ -81,13 +81,14 @@ const $=id=>document.getElementById(id),money=n=>`${Number(n||0).toLocaleString(
 // Customer-side live alerts: listen only to this browser's signed-in Firebase customer.
 let customerAudio=null,customerSoundEnabled=false,alertTimer=null;
 const previousWaiterStatuses=new Map(),previousOrderStatuses=new Map();
-function showCustomerAlert(title,detail,icon="🔔"){
+function showCustomerAlert(title,detail,icon="🔔",ring=false){
   $("customerAlertTitle").textContent=title;
   $("customerAlertText").textContent=detail;
   $("customerAlertIcon").textContent=icon;
   $("customerAlert").classList.add("show");
-  clearTimeout(alertTimer);alertTimer=setTimeout(()=>$("customerAlert").classList.remove("show"),9000);
-  if(customerSoundEnabled)playCustomerBell();
+  clearTimeout(alertTimer);
+  alertTimer=setTimeout(()=>$("customerAlert").classList.remove("show"),10000);
+  if(ring&&customerSoundEnabled)playCustomerBell();
 }
 function playCustomerBell(){
   if(!customerSoundEnabled||!customerAudio)return;
@@ -122,13 +123,17 @@ window.addEventListener("pointerdown",enableCustomerSound,true);
 window.addEventListener("keydown",enableCustomerSound,true);
 $("customerAlertClose").addEventListener("click",()=>$("customerAlert").classList.remove("show"));
 async function startCustomerLiveAlerts(){
-  const user=await authReady;if(!user)return;
+  const user=await authReady;
+  if(!user){console.warn("Customer notifications: Firebase sign-in is unavailable.");return;}
+
+  // Keep the listener limited to the currently signed-in customer's waiter requests.
   const waiterQuery=query(collection(db,"waiterCalls"),where("customerUid","==",user.uid));
   let waiterFirst=true;
   onSnapshot(waiterQuery,snap=>{
     const current=new Map();
     snap.docs.forEach(d=>{
-      const data=d.data(),status=String(data.status||"new").toLowerCase();current.set(d.id,status);
+      const data=d.data(),status=String(data.status||"new").toLowerCase();
+      current.set(d.id,status);
       const previous=previousWaiterStatuses.get(d.id);
       if(!waiterFirst&&previous&&previous!==status){
         const table=data.tableNumber?` at Table ${data.tableNumber}`:"";
@@ -137,21 +142,38 @@ async function startCustomerLiveAlerts(){
         else if(status==="completed")showCustomerAlert("Waiter request completed",`Your waiter request${table} has been marked completed.`,"✓");
       }
     });
-    previousWaiterStatuses.clear();current.forEach((v,k)=>previousWaiterStatuses.set(k,v));waiterFirst=false;
+    previousWaiterStatuses.clear();
+    current.forEach((v,k)=>previousWaiterStatuses.set(k,v));
+    waiterFirst=false;
   },err=>console.warn("Waiter notification listener:",err));
+
+  // Listen only to this customer's orders. Every real status change gets a popup.
   const ordersQuery=query(collection(db,"orders"),where("customerUid","==",user.uid));
   let ordersFirst=true;
   onSnapshot(ordersQuery,snap=>{
     const current=new Map();
     snap.docs.forEach(d=>{
-      const data=d.data(),status=String(data.status||"new").toLowerCase();current.set(d.id,status);
+      const data=d.data(),status=String(data.status||"new").toLowerCase();
+      current.set(d.id,status);
       const previous=previousOrderStatuses.get(d.id);
-      if(!ordersFirst&&previous!==status&&status==="ready"){
-        const names=(data.items||[]).map(i=>i.name).filter(Boolean).slice(0,3).join(", ");
-        showCustomerAlert("Your order is ready!",`${names?names+" — ":""}Your order for Table ${data.tableNumber||"—"} is ready. Please enjoy!`,"☕");
+      if(!ordersFirst&&previous!==undefined&&previous!==status){
+        const items=(data.items||[]).map(i=>i.name).filter(Boolean).slice(0,3).join(", ");
+        const table=`Table ${data.tableNumber||"—"}`;
+        const updates={
+          new:["Your order was received",`CAFÉ has received your order for ${table}.`,"✓"],
+          preparing:["Your order is being prepared",`The kitchen is preparing your order for ${table}.`,"👨‍🍳"],
+          ready:["Your order is ready!",`${items?items+" — ":""}Your order for ${table} is ready. Please enjoy!`,"☕"],
+          delivered:["Your order has been served",`Your order for ${table} has been delivered. Enjoy!`,"🍽️"],
+          cancelled:["Your order was cancelled",`Your order for ${table} has been cancelled. Please speak to a team member if you need help.`,"!" ]
+        };
+        const notification=updates[status]||["Your order was updated",`Your order for ${table} is now ${status.replace(/_/g," ")}.`,"🔔"];
+        // The café service bell rings when the kitchen marks the order READY.
+        showCustomerAlert(notification[0],notification[1],notification[2],status==="ready");
       }
     });
-    previousOrderStatuses.clear();current.forEach((v,k)=>previousOrderStatuses.set(k,v));ordersFirst=false;
+    previousOrderStatuses.clear();
+    current.forEach((v,k)=>previousOrderStatuses.set(k,v));
+    ordersFirst=false;
   },err=>console.warn("Order notification listener:",err));
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
