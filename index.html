@@ -172,11 +172,14 @@ function showPostOrderGuide(){
 }
 function runMenuTutorial(){
   hidePostOrderGuide();
-  $("moreMenu").classList.add("open","tutorial-menu-highlight");
-  $("moreButton").setAttribute("aria-expanded","true");
-  $("moreButton").classList.add("tutorial-highlight");
+  const menu=$("moreMenu"), dots=$("moreButton");
+  menu.classList.add("open","tutorial-menu-highlight");
+  dots.setAttribute("aria-expanded","true");
+  dots.classList.add("tutorial-highlight");
   $("menuTutorialHint").classList.add("show");
   $("callWaiterMenuButton").classList.add("tutorial-call-target");
+  // Keep the highlighted three-dot control visible on smaller screens too.
+  dots.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});
 }
 $("showMenuTutorial").addEventListener("click",runMenuTutorial);
 $("dismissPostOrderGuide").addEventListener("click",hidePostOrderGuide);
@@ -350,7 +353,15 @@ $("moreButton").addEventListener("click",()=>{
  $("moreMenu").classList.toggle("open",open);
  $("moreButton").setAttribute("aria-expanded",String(open));
 });
-$("moreMenu").addEventListener("click",e=>{if(e.target.closest("button"))clearMenuTutorial()});$("orderToTableMenuButton").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();$("moreMenu").classList.remove("open");$("moreButton").setAttribute("aria-expanded","false");goPage("order")});function openWaiterModal(){const table=getServiceTable();if(table&&$("tableSelect").value!==table)$("tableSelect").value=table;syncServiceTableLabels(table);$("waiterModalMessage").textContent="";$("sendWaiterRequest").disabled=false;$("sendWaiterRequest").textContent="Request a waiter →";$("waiterBackdrop").classList.add("open")}function closeWaiterModal(){$("waiterBackdrop").classList.remove("open")}$("callWaiterMenuButton").addEventListener("click",()=>{$("moreMenu").classList.remove("open");$("moreButton").setAttribute("aria-expanded","false");openWaiterModal()});$("closeWaiterModal").addEventListener("click",closeWaiterModal);$("waiterChooseTable").addEventListener("click",()=>{returnToWaiterAfterTable=true;closeWaiterModal();openTablePicker()});$("waiterBackdrop").addEventListener("click",e=>{if(e.target===$("waiterBackdrop"))closeWaiterModal()});$("sendWaiterRequest").addEventListener("click",()=>{if(!getServiceTable()){returnToWaiterAfterTable=true;closeWaiterModal();openTablePicker();$("tablePickerMessage").textContent="Choose your table to call the waiter.";return}$("callWaiterButton").click()});$("homeProceedButton").addEventListener("click",()=>goPage("order"));document.addEventListener("click",e=>{if(!e.target.closest(".more-wrap")){$("moreMenu").classList.remove("open");$("moreButton").setAttribute("aria-expanded","false");clearMenuTutorial()}});document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();goPage(b.dataset.go)}));
+$("moreMenu").addEventListener("click",e=>{if(e.target.closest("button"))clearMenuTutorial()});$("orderToTableMenuButton").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();$("moreMenu").classList.remove("open");$("moreButton").setAttribute("aria-expanded","false");goPage("order")});function openWaiterModal(){const table=getServiceTable();if(table&&$("tableSelect").value!==table)$("tableSelect").value=table;syncServiceTableLabels(table);$("waiterModalMessage").textContent="";$("sendWaiterRequest").disabled=false;$("sendWaiterRequest").textContent="Request a waiter →";$("waiterBackdrop").classList.add("open")}function closeWaiterModal(){$("waiterBackdrop").classList.remove("open")}$("callWaiterMenuButton").addEventListener("click",()=>{$("moreMenu").classList.remove("open");$("moreButton").setAttribute("aria-expanded","false");openWaiterModal()});$("closeWaiterModal").addEventListener("click",closeWaiterModal);$("waiterChooseTable").addEventListener("click",()=>{returnToWaiterAfterTable=true;closeWaiterModal();openTablePicker()});$("waiterBackdrop").addEventListener("click",e=>{if(e.target===$("waiterBackdrop"))closeWaiterModal()});$("sendWaiterRequest").addEventListener("click",()=>{if(!getServiceTable()){returnToWaiterAfterTable=true;closeWaiterModal();openTablePicker();$("tablePickerMessage").textContent="Choose your table to call the waiter.";return}$("callWaiterButton").click()});$("homeProceedButton").addEventListener("click",()=>goPage("order"));document.addEventListener("click",e=>{
+  // Do not let the global outside-click handler immediately undo the tutorial's menu spotlight.
+  if(e.target.closest("#postOrderGuideBackdrop")) return;
+  if(!e.target.closest(".more-wrap")){
+    $("moreMenu").classList.remove("open");
+    $("moreButton").setAttribute("aria-expanded","false");
+    clearMenuTutorial();
+  }
+});document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();goPage(b.dataset.go)}));
 $("chooseTableButton").addEventListener("click",openTablePicker);$("cartChooseTable").addEventListener("click",openTablePicker);
 function openTablePicker(){
  const source=$("tableSelect"),picker=$("orderTableChoice");
