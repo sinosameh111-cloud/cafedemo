@@ -52,6 +52,31 @@ footer{padding:38px clamp(20px,7vw,110px);background:#211913;color:#c9bcae;displ
 #callWaiterMenuButton.tutorial-call-target{background:#f2e4d2;color:#583b22;outline:2px solid #c99b68;animation:dotPulse 1.1s ease-in-out infinite}
 @media(max-width:620px){.tutorial-hint{right:-5px;top:-42px}.post-order-guide-card{padding:31px 22px 22px}}
 
+
+/* CAFÉ Concierge */
+.concierge-launcher{position:fixed;left:22px;bottom:22px;z-index:38;display:flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:13px 18px;background:linear-gradient(135deg,#3a2a1e,#211913);color:#fff8ed;font-size:12px;font-weight:850;letter-spacing:.2px;box-shadow:0 14px 34px #241b1640;transition:.2s}
+.concierge-launcher:hover{transform:translateY(-3px);box-shadow:0 18px 38px #241b1655}
+.concierge-launcher .spark{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#c99b68;color:#2b211b;font-size:16px}
+.concierge-panel{position:fixed;left:22px;bottom:86px;z-index:90;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 120px));display:none;flex-direction:column;overflow:hidden;border:1px solid #dfcfbc;border-radius:24px;background:#fffaf4;box-shadow:0 26px 90px #1b110d50}
+.concierge-panel.open{display:flex;animation:conciergeIn .22s ease-out}
+@keyframes conciergeIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.concierge-head{padding:18px 18px 15px;background:linear-gradient(120deg,#2a2019,#493321);color:#fff8ed;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.concierge-brand{display:flex;align-items:center;gap:11px;min-width:0}.concierge-mark{width:40px;height:40px;border-radius:14px;background:#d0a875;color:#2b211b;display:grid;place-items:center;font-size:21px}.concierge-brand strong{display:block;font:600 18px Georgia,serif}.concierge-brand small{display:block;color:#d8c5b0;font-size:10px;margin-top:3px;letter-spacing:.6px}
+.concierge-close{width:34px;height:34px;border:1px solid #8b735d;border-radius:50%;background:#ffffff14;color:#fff;font-size:20px}
+.concierge-messages{flex:1;overflow:auto;padding:16px;background:radial-gradient(circle at 0 0,#f4e8da 0,transparent 36%),#fffaf4;display:flex;flex-direction:column;gap:12px}
+.concierge-message{max-width:88%;padding:12px 14px;border-radius:16px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.concierge-message.assistant{align-self:flex-start;background:#f0e6da;color:#3c2c20;border-bottom-left-radius:5px}
+.concierge-message.user{align-self:flex-end;background:#34271e;color:#fff8ef;border-bottom-right-radius:5px}
+.concierge-action{align-self:flex-start;margin-top:-5px;border:1px solid #c6a47d;background:#fff9f1;color:#67472d;border-radius:999px;padding:10px 14px;font-size:12px;font-weight:850;box-shadow:0 5px 14px #76563812}
+.concierge-action:hover{background:#f2e2ce}
+.concierge-quick{display:flex;gap:7px;overflow:auto;padding:0 14px 12px;background:#fffaf4;scrollbar-width:none}.concierge-quick button{white-space:nowrap;border:1px solid #e7d8c8;border-radius:30px;background:#fff;color:#76583e;padding:8px 11px;font-size:10px;font-weight:800}
+.concierge-form{display:flex;align-items:flex-end;gap:8px;padding:12px;border-top:1px solid #eadfd2;background:#fff}
+.concierge-input{flex:1;min-height:43px;max-height:100px;resize:none;border:1px solid #e4d6c7;border-radius:14px;padding:11px 13px;font-size:13px;background:#fffdfa;color:#2b211b;outline:none}
+.concierge-send{width:44px;height:44px;flex-shrink:0;border:0;border-radius:14px;background:#9b704b;color:#fff;font-size:18px;font-weight:900}
+.concierge-send:disabled{opacity:.5;cursor:wait}
+.concierge-typing{font-size:11px;color:#8b7764;padding:0 16px 9px;background:#fffaf4;display:none}.concierge-typing.show{display:block}
+@media(max-width:620px){.concierge-launcher{left:14px;bottom:14px;padding:11px 14px}.concierge-panel{left:10px;right:10px;bottom:76px;width:auto;height:min(72dvh,620px);border-radius:21px}.cart-float{right:14px;bottom:14px}}
+
 </style>
 </head>
 <body>
@@ -78,6 +103,31 @@ footer{padding:38px clamp(20px,7vw,110px);background:#211913;color:#c9bcae;displ
 </div>
 </main>
 <footer><div class="footer-brand"><strong>CAFÉ<span>.</span></strong><small>Fresh moments, served daily.</small></div><span>© <span id="year"></span> CAFÉ</span></footer>
+
+<!-- CAFÉ Concierge assistant -->
+<button class="concierge-launcher" id="conciergeLauncher" type="button" aria-expanded="false" aria-controls="conciergePanel">
+  <span class="spark">✦</span><span>Ask CAFÉ</span>
+</button>
+<aside class="concierge-panel" id="conciergePanel" aria-label="CAFÉ Concierge" aria-hidden="true">
+  <div class="concierge-head">
+    <div class="concierge-brand"><span class="concierge-mark">✦</span><span><strong>CAFÉ Concierge</strong><small>YOUR PERSONAL CAFÉ ASSISTANT</small></span></div>
+    <button class="concierge-close" id="conciergeClose" type="button" aria-label="Close Concierge">×</button>
+  </div>
+  <div class="concierge-messages" id="conciergeMessages" aria-live="polite">
+    <div class="concierge-message assistant">Hey! Welcome to CAFÉ. ☕\nTell me what you're in the mood for, ask about the menu, or ask for help at your table.</div>
+  </div>
+  <div class="concierge-typing" id="conciergeTyping">CAFÉ is thinking…</div>
+  <div class="concierge-quick" id="conciergeQuick">
+    <button type="button" data-concierge-prompt="Recommend something cold">Something cold</button>
+    <button type="button" data-concierge-prompt="What's popular on the menu?">Popular picks</button>
+    <button type="button" data-concierge-prompt="I need a waiter">Call a waiter</button>
+  </div>
+  <form class="concierge-form" id="conciergeForm">
+    <textarea class="concierge-input" id="conciergeInput" rows="1" maxlength="1200" placeholder="Ask CAFÉ anything…" aria-label="Message CAFÉ Concierge"></textarea>
+    <button class="concierge-send" id="conciergeSend" type="submit" aria-label="Send message">➤</button>
+  </form>
+</aside>
+
 <button class="btn dark cart-float" id="floatingCart">Basket <span class="cart-count" id="floatCount">0</span></button>
 <div class="login-backdrop" id="loginBackdrop"><div class="login-card"><div class="cart-top"><h2>Welcome to CAFÉ</h2><button class="close" id="loginClose">×</button></div><p>Enter your phone number to receive a demo verification code.</p><label>Phone number</label><input id="loginPhone" type="tel" placeholder="e.g. 01xxxxxxxxx"><button class="btn full" id="sendDemoCode">Generate OTP</button><div class="demo-code" id="demoCodeBox"></div><div id="otpEntry" style="display:none"><label>Enter the 6-digit code</label><input id="otpInput" inputmode="numeric" maxlength="6"><button class="btn full" id="verifyDemoCode">Verify & log in</button></div><div class="message" id="loginMessage"></div><p style="font-size:11px">Demo only: the code is generated in this browser. No SMS is sent.</p></div></div>
 <div class="table-picker-backdrop" id="tablePickerBackdrop"><div class="table-picker-card"><div class="cart-top"><h2 style="font:500 29px Georgia,serif;margin:0">Choose your table</h2><button class="close" id="closeTablePicker" aria-label="Close">×</button></div><p>Select the table you are sitting at. Then you can browse the menu and place your order.</p><label for="orderTableChoice">Your table</label><select id="orderTableChoice"><option value="">Choose a table</option></select><div class="table-picker-actions"><button class="btn light" type="button" id="cancelTableChoice">Cancel</button><button class="btn" type="button" id="confirmTableChoice">Continue to menu →</button></div><div class="message" id="tablePickerMessage"></div></div></div>
@@ -453,6 +503,183 @@ $("confirmTableChoice").addEventListener("click",()=>{
  closeTablePicker();if(returnToWaiterAfterTable){returnToWaiterAfterTable=false;openWaiterModal()}
 });
 function fillTables(list){let sel=$("tableSelect"),old=sel.value,saved=getLastServiceContext()?.table,available=list.filter(t=>t.available!==false&&String(t.status||"available").toLowerCase()!=="occupied");let opts=available.length?available.map(t=>String(t.number??t.tableNumber??t.id)):Array.from({length:12},(_,i)=>String(i+1));sel.innerHTML='<option value="">Choose a table</option>'+opts.map(n=>`<option value="${esc(n)}">Table ${esc(n)}</option>`).join("");if(qrTable&&opts.includes(qrTable)){sel.value=qrTable;sel.disabled=true}else if(opts.includes(old))sel.value=old;else if(saved&&opts.includes(String(saved)))sel.value=String(saved);syncServiceTableLabels(sel.value||saved||"")}
+
+// CAFÉ Concierge — menu-aware assistant through the protected Cloudflare Worker.
+const CONCIERGE_CHAT_URL = `${PUSH_WORKER_URL}/chat`;
+const conciergeHistory = [];
+let conciergeBusy = false;
+
+function addConciergeBubble(role, text) {
+  const bubble = document.createElement("div");
+  bubble.className = `concierge-message ${role}`;
+  bubble.textContent = text;
+  $("conciergeMessages").appendChild(bubble);
+  $("conciergeMessages").scrollTop = $("conciergeMessages").scrollHeight;
+  return bubble;
+}
+
+function closeConcierge() {
+  $("conciergePanel").classList.remove("open");
+  $("conciergePanel").setAttribute("aria-hidden", "true");
+  $("conciergeLauncher").setAttribute("aria-expanded", "false");
+}
+
+function openConcierge() {
+  $("conciergePanel").classList.add("open");
+  $("conciergePanel").setAttribute("aria-hidden", "false");
+  $("conciergeLauncher").setAttribute("aria-expanded", "true");
+  setTimeout(() => $("conciergeInput").focus(), 80);
+}
+
+function runConciergeAction(action, itemId, quantity) {
+  if (action === "add_to_cart") {
+    const item = menu.find(entry => String(entry.id) === String(itemId) && entry.available !== false);
+    if (!item) {
+      addConciergeBubble("assistant", "That item is no longer available. Please check the live menu.");
+      renderMenu();
+      return;
+    }
+    const qty = Math.max(1, Math.min(5, Number(quantity) || 1));
+    if (cart[item.id]) cart[item.id].qty += qty;
+    else cart[item.id] = {
+      id: item.id,
+      name: item.name || item.title,
+      price: Number(item.price || 0),
+      qty
+    };
+    renderCart();
+    renderMenu();
+    addConciergeBubble("assistant", `${qty} × ${item.name || item.title} added to your basket. Open your basket whenever you're ready to review and place your order.`);
+    return;
+  }
+  if (action === "open_waiter") {
+    closeConcierge();
+    openWaiterModal();
+    return;
+  }
+  if (action === "open_orders") {
+    closeConcierge();
+    goPage("orders");
+    return;
+  }
+  if (action === "show_menu") {
+    closeConcierge();
+    goPage("home");
+    setTimeout(() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+  }
+}
+
+function addConciergeActionButton(answer) {
+  const action = answer.action;
+  if (!action || action === "none") return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "concierge-action";
+
+  if (action === "add_to_cart") {
+    const item = menu.find(entry => String(entry.id) === String(answer.itemId) && entry.available !== false);
+    if (!item) return;
+    const qty = Math.max(1, Math.min(5, Number(answer.quantity) || 1));
+    button.textContent = `＋ Add ${qty} × ${item.name || item.title} to basket`;
+    button.addEventListener("click", () => runConciergeAction(action, answer.itemId, qty), { once: true });
+  } else if (action === "open_waiter") {
+    button.textContent = "Open waiter request →";
+    button.addEventListener("click", () => runConciergeAction(action), { once: true });
+  } else if (action === "open_orders") {
+    button.textContent = "View my orders →";
+    button.addEventListener("click", () => runConciergeAction(action), { once: true });
+  } else if (action === "show_menu") {
+    button.textContent = "Browse the menu →";
+    button.addEventListener("click", () => runConciergeAction(action), { once: true });
+  } else return;
+
+  $("conciergeMessages").appendChild(button);
+  $("conciergeMessages").scrollTop = $("conciergeMessages").scrollHeight;
+}
+
+async function sendConciergeMessage(rawMessage) {
+  const messageText = String(rawMessage || "").trim();
+  if (!messageText || conciergeBusy) return;
+  if (messageText.length > 1200) {
+    addConciergeBubble("assistant", "Please keep your message under 1,200 characters.");
+    return;
+  }
+
+  conciergeBusy = true;
+  $("conciergeSend").disabled = true;
+  $("conciergeTyping").classList.add("show");
+  addConciergeBubble("user", messageText);
+  $("conciergeInput").value = "";
+
+  try {
+    const user = await authReady;
+    if (!user) throw new Error("Please refresh the page and try again.");
+    const idToken = await user.getIdToken();
+    const liveMenu = menu.slice(0, 70).map(item => ({
+      id: String(item.id),
+      name: String(item.name || item.title || ""),
+      category: String(item.category || ""),
+      description: String(item.description || ""),
+      price: Number(item.price || 0),
+      available: item.available !== false
+    }));
+    const basket = Object.values(cart).map(item => ({
+      name: item.name,
+      quantity: item.qty,
+      price: item.price
+    }));
+    const response = await fetch(CONCIERGE_CHAT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        idToken,
+        message: messageText,
+        history: conciergeHistory.slice(-8),
+        menu: liveMenu,
+        basket,
+        table: getServiceTable()
+      })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || `Concierge request failed (${response.status}).`);
+
+    const reply = String(data.reply || "How can I help with your CAFÉ visit?");
+    conciergeHistory.push({ role: "user", content: messageText });
+    conciergeHistory.push({ role: "assistant", content: reply });
+    if (conciergeHistory.length > 12) conciergeHistory.splice(0, conciergeHistory.length - 12);
+    addConciergeBubble("assistant", reply);
+    addConciergeActionButton(data);
+  } catch (error) {
+    console.error("CAFÉ Concierge error:", error);
+    addConciergeBubble("assistant", error.message || "I couldn't connect just now. Please try again.");
+  } finally {
+    conciergeBusy = false;
+    $("conciergeTyping").classList.remove("show");
+    $("conciergeSend").disabled = false;
+    $("conciergeInput").focus();
+  }
+}
+
+$("conciergeLauncher").addEventListener("click", () => {
+  if ($("conciergePanel").classList.contains("open")) closeConcierge();
+  else openConcierge();
+});
+$("conciergeClose").addEventListener("click", closeConcierge);
+$("conciergeForm").addEventListener("submit", event => {
+  event.preventDefault();
+  sendConciergeMessage($("conciergeInput").value);
+});
+$("conciergeInput").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    $("conciergeForm").requestSubmit();
+  }
+});
+$("conciergeQuick").addEventListener("click", event => {
+  const button = event.target.closest("[data-concierge-prompt]");
+  if (button) sendConciergeMessage(button.dataset.conciergePrompt);
+});
+
 renderCategories();renderMenu();renderCart();fillTables([]);updateCustomer();renderTables();goPage("home");
 onSnapshot(collection(db,"tableAvailability"),s=>{reservationRecords=s.docs.map(d=>({id:d.id,...d.data()}));renderTables()},err=>{console.warn("Availability listener:",err);$("tableAvailabilityNote").textContent="Live availability could not load. Please refresh."});
 onSnapshot(collection(db,"menu"),s=>{if(!s.empty){menu=s.docs.map(d=>({id:d.id,...d.data()}));renderMenu();$("menuStatus").textContent=menu.length+" items · live menu"}},err=>console.warn("Menu listener:",err));
